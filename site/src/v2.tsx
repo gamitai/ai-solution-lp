@@ -2,6 +2,7 @@ import { StrictMode, useCallback, useEffect, useRef, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import './App.css'
+import '@fontsource-variable/noto-sans-hebrew'
 import './v2.css'
 import { faqs, projects, services, steps, buildMessage, wa, OPENING, Thumb } from './App'
 import { SHORT, Week, useProgress, clamp } from './impact'
@@ -72,11 +73,50 @@ const FLOWS: Flow[] = [
   },
 ]
 
+/* Admin side: the owner writes to the same bot and gets numbers back. All numbers are invented. */
+const ADMIN: Record<string, Record<string, Node>> = {
+  salon: {
+    root: { b: 'בוקר טוב 👋 זיהיתי שזה המספר של המנהלת. מה להציג?', o: [['📅 תורים היום', 'today'], ['📊 סיכום שבוע', 'week'], ['🔔 מי לא אישר הגעה?', 'pend']] },
+    today: { b: '📅 היום 9 תורים:\n• 10:00 תספורת\n• 11:30 צבע + פן\n• 13:30 תספורת גברים\n…ועוד 6\nשעות פנויות: 15:00, 18:30', o: [['📊 סיכום שבוע', 'week'], ['🔔 מי לא אישר הגעה?', 'pend']] },
+    week: { b: '📊 7 ימים אחרונים:\n• 63 שיחות עם לקוחות\n• 41 תורים נקבעו דרך הבוט\n• 12 תורים הוזזו בלי טלפון\n• 2 אי-הגעות (ירידה מ-7)', o: [['🔔 מי לא אישר הגעה?', 'pend']] },
+    pend: { b: '🔔 2 לקוחות עוד לא אישרו את התור של מחר. שלחתי להם תזכורת נוספת ✓', e: ['🔔 תזכורת נשלחה ל-2 לקוחות'] },
+  },
+  clinic: {
+    root: { b: 'שלום 👋 זיהיתי את המספר של המטפלת. מה להציג?', o: [['📅 היומן למחר', 'tom'], ['📊 סיכום חודש', 'month'], ['⏳ רשימת המתנה', 'wait']] },
+    tom: { b: '📅 מחר 7 טיפולים, 9:00–18:00.\n2 מטופלים חדשים מילאו טופס הרשמה ✓', o: [['⏳ רשימת המתנה', 'wait'], ['📊 סיכום חודש', 'month']] },
+    month: { b: '📊 30 ימים אחרונים:\n• 118 שיחות\n• 74 תורים נקבעו או הוזזו בבוט\n• 9 ביטולים, 8 מהם מולאו מרשימת ההמתנה', o: [['⏳ רשימת המתנה', 'wait']] },
+    wait: { b: '⏳ 4 ממתינים לתור מוקדם. כשתור יתפנה, אציע אותו לראשון ברשימה.', e: ['📋 רשימת ההמתנה עודכנה'] },
+  },
+  studio: {
+    root: { b: 'היי 💪 זיהיתי את המספר של המאמן. מה להציג?', o: [['🏋️ תפוסה השבוע', 'occ'], ['🎟️ כרטיסיות שנגמרות', 'cards'], ['📊 סיכום חודש', 'month']] },
+    occ: { b: '🏋️ תפוסה השבוע: 86%\nהכי מלא: כוח ב-19:00 (מלא כל ערב)\nהכי פנוי: פילאטיס ב-8:00', o: [['🎟️ כרטיסיות שנגמרות', 'cards']] },
+    cards: { b: '🎟️ ל-5 מתאמנים נשארו פחות מ-2 אימונים. לשלוח להם קישור לחידוש?', o: [['כן, לשלוח', 'sent']] },
+    sent: { b: 'נשלח ✓ אעדכן כשמישהו מחדש.', e: ['💳 5 קישורי חידוש נשלחו'] },
+    month: { b: '📊 החודש: 212 הרשמות דרך הבוט, 14 כרטיסיות חודשו אוטומטית.', o: [['🎟️ כרטיסיות שנגמרות', 'cards']] },
+  },
+  leads: {
+    root: { b: 'בוקר טוב 👋 זיהיתי את המספר של עורכת הדין. פקודות: דוח · דוח 7 · לידים', o: [['דוח', 'd1'], ['דוח 7', 'd7'], ['לידים', 'list']] },
+    d1: { b: '📊 סיכום לידים (24 שעות אחרונות):\n• סה״כ פניות: 14\n• ✅ מתאימים: 5\n• 📅 מהם נקבעה פגישה: 3\n• ❌ לא מתאימים: 6 (סיבה מובילה: התיישנות)\n• ⏳ נטשו באמצע: 3', o: [['דוח 7', 'd7'], ['לידים', 'list']] },
+    d7: { b: '📊 סיכום לידים (7 ימים אחרונים):\n• סה״כ פניות: 86\n• ✅ מתאימים: 27 (31%)\n• 📅 מהם נקבעה פגישה: 15\n• ⏳ נטשו באמצע: 11', o: [['לידים', 'list']] },
+    list: { b: '✅ הלידים המתאימים האחרונים:\n1. ליד לדוגמה א׳ · תאונת דרכים · 📅 נקבעה פגישה\n2. ליד לדוגמה ב׳ · תאונת עבודה\n3. ליד לדוגמה ג׳ · רשלנות רפואית', e: ['🔗 קישור ללוח הלידים נשלח'] },
+  },
+  music: {
+    root: { b: 'היי 🎧 זיהיתי את המספר של המנהל. מה להציג?', o: [['💍 זוגות החודש', 'cpl'], ['🎵 שירים פופולריים', 'top'], ['🤝 לידים לדי ג׳ייז', 'dj']] },
+    cpl: { b: '💍 החודש 23 זוגות תכננו מוזיקה עם הבוט. 17 סיימו את כל השאלות.', o: [['🎵 שירים פופולריים', 'top']] },
+    top: { b: '🎵 הסגנונות הכי מבוקשים החודש:\n1. ים תיכוני\n2. להיטי מסיבה\n3. פופ מחו״ל', o: [['🤝 לידים לדי ג׳ייז', 'dj']] },
+    dj: { b: '🤝 נשלחו 31 סיכומים לדי ג׳ייז החודש. 4 מהם עוד לא חזרו לזוג.', e: ['🔔 תזכורת נשלחה לדי ג׳ייז'] },
+  },
+}
+
 type Msg = { from: 'b' | 'c'; t: string }
+
+const clock = () => { const d = new Date(); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` }
 
 function Demo({ flowId, setFlowId }: { flowId: string; setFlowId: (id: string) => void }) {
   const flow = FLOWS.find((f) => f.id === flowId) ?? FLOWS[0]
-  const [msgs, setMsgs] = useState<Msg[]>([])
+  const [admin, setAdmin] = useState(false)
+  const nodes = admin ? ADMIN[flow.id] : flow.nodes
+  const [msgs, setMsgs] = useState<(Msg & { at: string })[]>([])
   const [events, setEvents] = useState<string[]>([])
   const [opts, setOpts] = useState<[string, string][]>([])
   const [typing, setTyping] = useState(false)
@@ -91,18 +131,18 @@ function Demo({ flowId, setFlowId }: { flowId: string; setFlowId: (id: string) =
 
   const go = useCallback((id: string, label: string | null) => {
     const t = token.current
-    const node = flow.nodes[id]
-    if (label) setMsgs((m) => [...m, { from: 'c', t: label }])
+    const node = nodes[id]
+    if (label) setMsgs((m) => [...m, { from: 'c', t: label, at: clock() }])
     setOpts([])
     setTyping(true)
     later(() => {
       setTyping(false)
-      setMsgs((m) => [...m, { from: 'b', t: node.b.replace('{x}', label ?? '') }])
+      setMsgs((m) => [...m, { from: 'b', t: node.b.replace('{x}', label ?? ''), at: clock() }])
       ;(node.e ?? []).forEach((e, i) => later(() => setEvents((v) => [...v, e]), 350 * (i + 1), t))
       setOpts(node.o ?? [])
       setDone(!node.o?.length)
     }, label ? 1000 : 600, t)
-  }, [flow])
+  }, [nodes])
 
   const start = useCallback(() => {
     token.current++
@@ -113,51 +153,67 @@ function Demo({ flowId, setFlowId }: { flowId: string; setFlowId: (id: string) =
   }, [go])
 
   useEffect(() => { start(); return () => { token.current++; timers.current.forEach(clearTimeout) } }, [start])
-  useEffect(() => { const b = box.current; if (b) b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }) }, [msgs, typing])
+  useEffect(() => { const b = box.current; if (b) b.scrollTo({ top: b.scrollHeight, behavior: 'smooth' }) }, [msgs, typing, opts])
 
   return (
     <div>
-      <div className="flex flex-wrap gap-2" role="tablist" aria-label="סוג עסק">
+      <div className="v2-scroll -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="tablist" aria-label="סוג עסק">
         {FLOWS.map((f) => (
-          <button key={f.id} type="button" role="tab" aria-pressed={f.id === flow.id} aria-selected={f.id === flow.id} onClick={() => setFlowId(f.id)} className="v2-chip">{f.label}</button>
+          <button key={f.id} type="button" role="tab" aria-pressed={f.id === flow.id} aria-selected={f.id === flow.id} onClick={() => setFlowId(f.id)} className="v2-chip flex-none">{f.label}</button>
         ))}
       </div>
-      <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-        <div className="w-full max-w-[20rem] flex-none overflow-hidden rounded-[2rem] border-[6px] border-[#111b21] bg-white shadow-[0_24px_60px_-20px_rgba(17,27,33,.35)]">
-          <div className="flex items-center gap-3 bg-[#075e54] px-4 py-3 text-white">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25d366] font-bold text-[#075e54]">{flow.name[0]}</div>
-            <div className="leading-tight"><div className="text-sm font-bold">{flow.name}</div><div className="text-xs text-white/75">סוכן AI · מחובר</div></div>
-          </div>
-          <div ref={box} className="v2-chat h-[19rem] space-y-2 overflow-y-auto px-3 py-4" aria-live="polite">
-            {msgs.map((m, i) => (
-              <div key={i} className={`flex ${m.from === 'b' ? 'justify-start' : 'justify-end'}`}>
-                <div className={`v2-pop max-w-[85%] rounded-2xl px-3.5 py-2 text-[0.92rem] leading-snug shadow-sm ${m.from === 'b' ? 'rounded-br-md bg-white' : 'rounded-bl-md bg-[#d9fdd3]'}`}>{m.t}</div>
-              </div>
-            ))}
-            {typing && <div className="flex justify-start"><div className="flex gap-1 rounded-2xl rounded-br-md bg-white px-4 py-3 shadow-sm"><i className="v2-dot" /><i className="v2-dot" style={{ animationDelay: '.15s' }} /><i className="v2-dot" style={{ animationDelay: '.3s' }} /></div></div>}
-          </div>
-          <div className="flex min-h-[4.25rem] flex-wrap content-center gap-2 border-t border-[#e9edef] px-3 py-3">
-            {opts.map(([label, next]) => (
-              <button key={label} type="button" onClick={() => go(next, label)} className="v2-reply v2-pop">{label}</button>
-            ))}
-            {done && (
-              <>
-                <button type="button" onClick={start} className="v2-reply v2-pop">↺ להתחיל מחדש</button>
-                <a href={wa(`היי, ראיתי באתר את הדמו של ${flow.label} ואשמח לבוט כזה לעסק שלי`)} target="_blank" rel="noreferrer" className="v2-reply v2-pop !border-[#25d366] !text-[#128c4b]">רוצים בוט כזה? ←</a>
-              </>
-            )}
+      <div className="mt-4 flex flex-col items-center gap-5 sm:flex-row sm:items-start">
+        <div className="v2-phone w-full max-w-[19.5rem] flex-none">
+          <div className="v2-screen">
+            <div className="v2-island" aria-hidden="true" />
+            <div className="v2-wahead">
+              <span className="text-2xl leading-none text-[#007aff]" aria-hidden="true">‹</span>
+              <div className={`flex h-9 w-9 flex-none items-center justify-center rounded-full text-sm font-semibold text-white ${admin ? 'bg-[#111b21]' : 'bg-[#25d366]'}`}>{admin ? '⚙' : flow.name[0]}</div>
+              <div className="min-w-0 flex-1 leading-tight"><div className="truncate text-[0.95rem] font-semibold">{flow.name}</div><div className="text-xs text-[#667781]">{typing ? 'מקליד…' : admin ? 'מצב מנהל · רק המספר שלכם' : 'סוכן AI · מחובר'}</div></div>
+            </div>
+            <div ref={box} className="v2-chat v2-scroll h-[20rem] space-y-1.5 overflow-y-auto px-3 py-3" aria-live="polite">
+              {msgs.map((m, i) => (
+                <div key={i} className={`flex ${m.from === 'b' ? 'justify-start' : 'justify-end'}`}>
+                  <div className={`v2-pop v2-bub ${m.from === 'b' ? 'in' : 'out'}`}>
+                    <span className="whitespace-pre-line">{m.t}</span>
+                    <span className="v2-meta">{m.at}{m.from === 'c' && <b className="text-[#53bdeb]"> ✓✓</b>}</span>
+                  </div>
+                </div>
+              ))}
+              {typing && <div className="flex justify-start"><div className="v2-bub in flex gap-1 !px-4 !py-3"><i className="v2-dot" /><i className="v2-dot" style={{ animationDelay: '.15s' }} /><i className="v2-dot" style={{ animationDelay: '.3s' }} /></div></div>}
+              {(opts.length > 0 || done) && (
+                <div className="flex flex-wrap justify-end gap-1.5 pt-1">
+                  {opts.map(([label, next]) => <button key={label} type="button" onClick={() => go(next, label)} className="v2-reply v2-pop">{label}</button>)}
+                  {done && (
+                    <>
+                      <button type="button" onClick={start} className="v2-reply v2-pop">↺ להתחיל מחדש</button>
+                      {!admin && <button type="button" onClick={() => setAdmin(true)} className="v2-reply v2-pop">⚙ ומה רואה המנהל?</button>}
+                      <a href={wa(`היי, ראיתי באתר את הדמו של ${flow.label} ואשמח לבוט כזה לעסק שלי`)} target="_blank" rel="noreferrer" className="v2-reply v2-pop !bg-[#d9fdd3]">רוצים בוט כזה? ←</a>
+                    </>
+                  )}
+                </div>
+              )}
+            </div>
+            <div className="v2-input" aria-hidden="true"><span className="text-xl text-[#007aff]">+</span><span className="flex-1 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs text-[#8696a0]">בחרו תשובה למעלה</span></div>
           </div>
         </div>
-        <div className="v2-card w-full max-w-[20rem] p-4 sm:max-w-[15rem]">
-          <div className="text-sm font-bold">מאחורי הקלעים</div>
-          <p className="mt-1 text-xs v2-muted">מה הבוט מעדכן אצלכם במערכות, בזמן השיחה</p>
-          <ul className="mt-3 space-y-2 text-sm">
-            {events.length === 0 && <li className="rounded-xl border border-dashed border-[#d1d7db] px-3 py-2 text-xs v2-muted">לחצו על תשובה בשיחה ←</li>}
-            {events.map((e, i) => <li key={i} className="v2-pop rounded-xl bg-[#f0f2f5] px-3 py-2">{e}</li>)}
-          </ul>
+        <div className="w-full max-w-[19.5rem] sm:max-w-[15rem]">
+          <div className="v2-seg" role="group" aria-label="צד בשיחה">
+            <button type="button" aria-pressed={!admin} onClick={() => setAdmin(false)}>לקוח</button>
+            <button type="button" aria-pressed={admin} onClick={() => setAdmin(true)}>מנהל</button>
+          </div>
+          <p className="mt-2 text-xs v2-muted">{admin ? 'בעל העסק כותב לאותו בוט ומקבל נתונים, דוחות ולידים.' : 'כך הלקוחות שלכם מדברים עם הבוט.'}</p>
+          <div className="v2-card mt-4 p-4">
+            <div className="text-sm font-semibold">מאחורי הקלעים</div>
+            <p className="mt-1 text-xs v2-muted">מה הבוט מעדכן אצלכם במערכות, בזמן השיחה</p>
+            <ul className="mt-3 space-y-2 text-sm">
+              {events.length === 0 && <li className="rounded-xl border border-dashed border-black/15 px-3 py-2 text-xs v2-muted">לחצו על תשובה בשיחה</li>}
+              {events.map((e, i) => <li key={i} className="v2-pop rounded-xl bg-white/70 px-3 py-2">{e}</li>)}
+            </ul>
+          </div>
         </div>
       </div>
-      <p className="mt-3 text-xs v2-muted">דמו להמחשה. השמות, המחירים והשעות בדויים.</p>
+      <p className="mt-3 text-xs v2-muted">דמו להמחשה. השמות, המספרים והשעות בדויים.</p>
     </div>
   )
 }
@@ -216,7 +272,7 @@ function useReveal() {
 }
 
 const btn = 'inline-flex items-center justify-center rounded-full px-7 py-3 text-base font-medium transition'
-const field = 'mt-1.5 block w-full rounded-full border border-[#d1d7db] bg-white px-5 py-3 text-base outline-none focus:border-[#008069]'
+const field = 'v2-field'
 const H2 = 'pv-big text-[clamp(2rem,4.5vw,3.25rem)]'
 
 
@@ -248,12 +304,12 @@ function Header({ tryFlow }: { tryFlow: (id: string) => void }) {
                 <div className="absolute right-0 top-full pt-2">
                   <div className="v2-drop v2-card w-[22rem] p-2 shadow-[0_20px_50px_-20px_rgba(17,27,33,.35)]">
                     {USES.map((u) => (
-                      <button key={u.id} type="button" onClick={() => pick(u.id)} className="block w-full rounded-xl px-3 py-2.5 text-right hover:bg-[#f0f2f5]">
+                      <button key={u.id} type="button" onClick={() => pick(u.id)} className="block w-full rounded-xl px-3 py-2.5 text-right hover:bg-white/70">
                         <div className="font-bold">{u.t}</div>
                         <div className="text-sm v2-muted">{u.b[0]} · לנסות בדמו</div>
                       </button>
                     ))}
-                    <a href="#uses" onClick={() => setDrop(false)} className="mt-1 block rounded-xl bg-[#f0f2f5] px-3 py-2.5 text-sm font-bold text-[#008069]">כל הפתרונות, גם מעבר לוואטסאפ ←</a>
+                    <a href="#uses" onClick={() => setDrop(false)} className="mt-1 block rounded-xl bg-white/60 px-3 py-2.5 text-sm font-semibold text-[#008069]">כל הפתרונות, גם מעבר לוואטסאפ ←</a>
                   </div>
                 </div>
               )}
@@ -262,8 +318,8 @@ function Header({ tryFlow }: { tryFlow: (id: string) => void }) {
           </nav>
           <div className="flex items-center gap-2">
             <a href="#demo" className="hidden px-2 text-sm font-medium text-[#3b4a54] hover:text-[#111b21] lg:inline">לנסות דמו</a>
-            <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} bg-[#008069] px-5 py-2.5 text-sm text-white hover:bg-[#075e54]`}>דברו איתנו</a>
-            <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[#f0f2f5] lg:hidden" aria-label="תפריט" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+            <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} v2-solid px-5 py-2.5 text-sm `}>דברו איתנו</a>
+            <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/70 lg:hidden" aria-label="תפריט" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={menu ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} strokeLinecap="round" /></svg>
             </button>
           </div>
@@ -272,10 +328,10 @@ function Header({ tryFlow }: { tryFlow: (id: string) => void }) {
           <nav className="v2-drop border-t border-[#e9edef] px-2 pb-2 pt-3 lg:hidden" aria-label="תפריט נייד">
             <div className="px-2 text-xs font-bold v2-muted">פתרונות · לנסות בדמו</div>
             <div className="mt-1 grid grid-cols-2 gap-1">
-              {USES.map((u) => <button key={u.id} type="button" onClick={() => pick(u.id)} className="rounded-xl px-3 py-2.5 text-right text-[0.95rem] hover:bg-[#f0f2f5]">{u.t}</button>)}
+              {USES.map((u) => <button key={u.id} type="button" onClick={() => pick(u.id)} className="rounded-xl px-3 py-2.5 text-right text-[0.95rem] hover:bg-white/70">{u.t}</button>)}
             </div>
             <div className="mt-2 border-t border-[#e9edef] pt-2">
-              {[['#uses', 'כל הפתרונות'] as [string, string], ...links].map(([h, t]) => <a key={h} href={h} onClick={() => setMenu(false)} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-[#f0f2f5]">{t}</a>)}
+              {[['#uses', 'כל הפתרונות'] as [string, string], ...links].map(([h, t]) => <a key={h} href={h} onClick={() => setMenu(false)} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-white/70">{t}</a>)}
             </div>
           </nav>
         )}
@@ -350,21 +406,21 @@ function V2() {
 
       <main>
         <section id="top" className="px-5 pb-16 pt-28 md:pt-32">
-          <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1.15fr]">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
             <div>
-              <span className="inline-block rounded-full bg-[#e7fce3] px-3 py-1 text-sm font-medium text-[#008069]">סוכני AI לוואטסאפ ולעסק</span>
+              <span className="v2-chip inline-flex items-center gap-2 !py-1 text-sm font-medium text-[#008069]"><i className="h-2 w-2 rounded-full bg-[#25d366]" />סוכני AI לוואטסאפ ולעסק</span>
               <h1 className="pv-big mt-5 text-[clamp(2.4rem,5.4vw,4.25rem)]">העבודה החוזרת בעסק שלכם? <span style={{ color: BLUE }}>שתעשה את עצמה</span></h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed v2-muted md:text-xl">אנחנו בונים סוכני AI ואוטומציות שעונים ללקוחות, קובעים תורים, מוציאים קבלות ועוקבים אחרי הוצאות. ואתם תעשו את מה שאתם טובים בו באמת.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} v2-pulse bg-[#008069] text-white hover:bg-[#111b21]`}>לשיחת היכרות ללא עלות ←</a>
-                <a href="#uses" className={`${btn} border border-[#d1d7db] bg-white hover:border-[#111b21]`}>למי זה מתאים</a>
+                <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} v2-pulse v2-solid `}>לשיחת היכרות ללא עלות ←</a>
+                <a href="#uses" className={`${btn} v2-glassbtn`}>למי זה מתאים</a>
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm v2-muted">
                 <li>✓ עונה 24/7</li><li>✓ מתחבר למערכות שלכם</li><li>✓ מעביר לנציג כשצריך</li>
               </ul>
             </div>
-            <div id="demo" className="v2-card p-5 md:p-6">
-              <div className="mb-3 text-sm font-bold">נסו בעצמכם: בחרו סוג עסק ולחצו על תשובה</div>
+            <div id="demo" className="v2-card p-4 md:p-6">
+              <div className="mb-3 text-sm font-semibold">נסו בעצמכם: בחרו סוג עסק ולחצו על תשובה</div>
               <Demo flowId={flowId} setFlowId={setFlowId} />
             </div>
           </div>
@@ -386,7 +442,7 @@ function V2() {
                   <button type="button" onClick={() => tryFlow(u.id)} className="mt-5 self-start text-sm font-bold text-[#008069] hover:underline">לנסות בדמו ↑</button>
                 </div>
               ))}
-              <div className="v2-r v2-card flex flex-col bg-[#111b21] p-6 text-white" style={{ background: '#111b21' }}>
+              <div className="v2-r v2-card v2-dark flex flex-col p-6">
                 <h3 className="text-xl font-bold">ומעבר לוואטסאפ</h3>
                 <ul className="mt-3 space-y-2 text-white/85">{services.slice(1).map((s) => <li key={s.t}><b className="text-white">{s.t}:</b> {s.d}</li>)}</ul>
               </div>
@@ -451,7 +507,7 @@ function V2() {
               <label className="block text-sm font-medium">שם העסק<input name="business" autoComplete="organization" value={form.business} onChange={(e) => setForm({ ...form, business: e.target.value })} className={field} /></label>
               <label className="block text-sm font-medium">במה נוכל לעזור?<input name="help" autoComplete="off" value={form.help} onChange={(e) => setForm({ ...form, help: e.target.value })} className={field} /></label>
               <button type="submit" tabIndex={-1} aria-hidden="true" className="sr-only">שליחה</button>
-              <a href={href} target="_blank" rel="noopener noreferrer" className={`${btn} w-full bg-[#008069] text-white hover:bg-[#111b21]`}>שליחה בוואטסאפ</a>
+              <a href={href} target="_blank" rel="noopener noreferrer" className={`${btn} w-full v2-solid `}>שליחה בוואטסאפ</a>
             </form>
           </div>
         </section>
