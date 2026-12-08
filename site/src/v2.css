@@ -1,5 +1,5 @@
-.v2 { --ink: #0c1a4d; --muted: #5a6385; --line: #e6e9f2; --bg: #fbfbf9; --blue: #1b71ff; --coral: #fa8c7b; font-family: 'Heebo', sans-serif; background: var(--bg); color: var(--ink); overflow-x: clip; }
-.v2 .pv-big { font-weight: 900; line-height: 1.04; letter-spacing: -0.02em; }
+.v2 { --ink: #111b21; --muted: #667781; --line: #e9edef; --bg: #fcfaf6; --blue: #008069; --coral: #00a884; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Helvetica Neue', Helvetica, Arial, 'Noto Sans Hebrew', sans-serif; background: var(--bg); color: var(--ink); overflow-x: clip; }
+.v2 .pv-big { font-weight: 800; line-height: 1.04; letter-spacing: -0.02em; }
 .v2-card { background: #fff; border: 1px solid var(--line); border-radius: 1.5rem; }
 .v2-muted { color: var(--muted); }
 .v2-r { opacity: 0; transform: translateY(28px); transition: opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1); }
@@ -8,17 +8,24 @@ html:not(.js) .v2-r { opacity: 1; transform: none; }
 .v2-chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: .45rem 1rem; font-size: .95rem; transition: all .2s; }
 .v2-chip:hover { border-color: var(--blue); color: var(--blue); }
 .v2-chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: #fff; }
-.v2-reply { border: 1px solid #bcd3ff; background: #fff; color: var(--blue); border-radius: 999px; padding: .4rem .9rem; font-size: .88rem; transition: background .2s; }
-.v2-reply:hover { background: #eaf1ff; }
+.v2-reply { border: 1px solid #b7e4d6; background: #fff; color: var(--blue); border-radius: 999px; padding: .4rem .9rem; font-size: .88rem; transition: background .2s; }
+.v2-reply:hover { background: #e7fce3; }
 .v2-pop { animation: v2pop .35s cubic-bezier(.2,.8,.2,1) both; }
 @keyframes v2pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
-.v2-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--blue); display: block; animation: v2dot 1s infinite ease-in-out; }
+.v2-dot { width: 6px; height: 6px; border-radius: 50%; background: #8696a0; display: block; animation: v2dot 1s infinite ease-in-out; }
 @keyframes v2dot { 0%, 80%, 100% { opacity: .3; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-.v2-chat { background: #eef1f6; background-image: radial-gradient(#dde3ee 1px, transparent 1px); background-size: 16px 16px; }
+.v2-chat { background: #efeae2; background-image: radial-gradient(#e2dbd0 1.2px, transparent 1.2px); background-size: 16px 16px; }
 .v2-row { scrollbar-width: none; } .v2-row::-webkit-scrollbar { display: none; }
 .v2 details summary { list-style: none; cursor: pointer; } .v2 details summary::-webkit-details-marker { display: none; }
 .v2 details[open] .v2-plus { transform: rotate(45deg); } .v2-plus { transition: transform .25s; display: inline-block; }
-.v2-band { background: #0a1238; color: #fff; }
+.v2-band { background: #0b141a; color: #fff; }
 .v2-pulse { animation: v2pulse 2.4s ease-in-out infinite; }
-@keyframes v2pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(27,113,255,.35); } 50% { box-shadow: 0 0 0 10px rgba(27,113,255,0); } }
+@keyframes v2pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(0,168,132,.4); } 50% { box-shadow: 0 0 0 10px rgba(0,168,132,0); } }
 @media (prefers-reduced-motion: reduce) { .v2-r { opacity: 1; transform: none; transition: none; } .v2-pop, .v2-dot, .v2-pulse { animation: none; } }
+
+.v2-nav { transition: background .3s, box-shadow .3s, border-color .3s; background: rgba(255,255,255,.72); border: 1px solid rgba(17,27,33,.08); -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }
+.v2-nav.on { background: rgba(255,255,255,.96); box-shadow: 0 8px 30px -12px rgba(17,27,33,.25); }
+.v2-link { display: inline-flex; align-items: center; gap: .25rem; padding: .5rem .8rem; border-radius: .6rem; font-size: .95rem; font-weight: 500; color: #3b4a54; transition: background .2s, color .2s; }
+.v2-link:hover, .v2-link[aria-expanded="true"] { background: #f0f2f5; color: var(--ink); }
+.v2-link svg { transition: transform .2s; } .v2-link[aria-expanded="true"] svg { transform: rotate(180deg); }
+.v2-drop { animation: v2pop .2s ease both; }

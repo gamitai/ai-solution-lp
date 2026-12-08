@@ -83,7 +83,7 @@ export const CATS = [
 ]
 export const DAYS = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳']
 
-export function Week() {
+export function Week({ accent = CORAL }: { accent?: string }) {
   const ref = useRef<HTMLElement>(null)
   const p = useProgress(ref)
   const q = clamp((p - 0.05) / 0.75) * CATS.length
@@ -93,9 +93,9 @@ export function Week() {
     <section ref={ref} id="week" aria-label="לפני ואחרי" className="relative h-[250svh]">
       <div className="sticky top-0 flex h-[100svh] flex-col justify-center px-6 pt-14 md:px-16">
         <div className="mx-auto w-full max-w-6xl">
-          <h2 className="pv-big text-[clamp(2rem,6vw,4.5rem)]">שבוע בעסק: <span style={{ color: CORAL }}>לפני ואחרי</span></h2>
+          <h2 className="pv-big text-[clamp(2rem,6vw,4.5rem)]">שבוע בעסק: <span style={{ color: accent }}>לפני ואחרי</span></h2>
           <div className="mt-4 flex flex-wrap items-baseline gap-x-6 gap-y-1">
-            <div className="pv-big text-[clamp(2.4rem,7vw,5rem)] tabular-nums" style={{ color: CORAL }}>{hours.toFixed(0)}</div>
+            <div className="pv-big text-[clamp(2.4rem,7vw,5rem)] tabular-nums" style={{ color: accent }}>{hours.toFixed(0)}</div>
             <div className="text-lg font-bold md:text-xl">שעות בשבוע על עבודה ידנית וחוזרת</div>
           </div>
           <div className="mt-5 grid gap-6 md:grid-cols-[1fr_16rem]">
@@ -107,7 +107,7 @@ export function Week() {
                     {CATS.map((c, i) => (
                       <div key={c.t} className="rounded-md" style={{ flex: `0 0 ${(c.h / 8) * 100 * (1 - 0.9 * s[i])}%`, background: c.c, opacity: 0.95 - s[i] * 0.25 + di * 0, transition: 'none' }} />
                     ))}
-                    <div className="flex min-h-0 flex-1 items-center justify-center rounded-md text-center text-[0.65rem] font-bold leading-tight text-[#0c1a4d] md:text-xs" style={{ background: `linear-gradient(180deg, ${CORAL}, #ffd0c7)`, opacity: 0.25 + 0.75 * clamp(q / CATS.length) }}>
+                    <div className="flex min-h-0 flex-1 items-center justify-center rounded-md text-center text-[0.65rem] font-bold leading-tight text-[#0c1a4d] md:text-xs" style={{ background: `linear-gradient(180deg, ${accent}, ${accent === CORAL ? "#ffd0c7" : "#e7fce3"})`, opacity: 0.25 + 0.75 * clamp(q / CATS.length) }}>
                       <span className="px-1">{q > 2.2 ? 'זמן לעסק' : ''}</span>
                     </div>
                   </div>

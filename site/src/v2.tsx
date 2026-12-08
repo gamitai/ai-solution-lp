@@ -4,10 +4,10 @@ import './index.css'
 import './App.css'
 import './v2.css'
 import { faqs, projects, services, steps, buildMessage, wa, OPENING, Thumb } from './App'
-import { SHORT, Dominoes, Week } from './impact'
+import { SHORT, Week, useProgress, clamp } from './impact'
 
-const BLUE = '#1b71ff'
-const CORAL = '#fa8c7b'
+const BLUE = '#008069'
+const CORAL = '#00a884'
 
 /* ---------- Interactive demo: every name and number here is invented ---------- */
 type Node = { b: string; o?: [string, string][]; e?: string[] }
@@ -123,20 +123,20 @@ function Demo({ flowId, setFlowId }: { flowId: string; setFlowId: (id: string) =
         ))}
       </div>
       <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row sm:items-start">
-        <div className="w-full max-w-[20rem] flex-none overflow-hidden rounded-[2rem] border-[6px] border-[#0c1a4d] bg-white shadow-[0_24px_60px_-20px_rgba(12,26,77,.35)]">
-          <div className="flex items-center gap-3 bg-[#0c1a4d] px-4 py-3 text-white">
-            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#1b71ff] font-extrabold">{flow.name[0]}</div>
-            <div className="leading-tight"><div className="text-sm font-bold">{flow.name}</div><div className="text-xs text-[#7be0c3]">סוכן AI · מחובר</div></div>
+        <div className="w-full max-w-[20rem] flex-none overflow-hidden rounded-[2rem] border-[6px] border-[#111b21] bg-white shadow-[0_24px_60px_-20px_rgba(17,27,33,.35)]">
+          <div className="flex items-center gap-3 bg-[#075e54] px-4 py-3 text-white">
+            <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#25d366] font-bold text-[#075e54]">{flow.name[0]}</div>
+            <div className="leading-tight"><div className="text-sm font-bold">{flow.name}</div><div className="text-xs text-white/75">סוכן AI · מחובר</div></div>
           </div>
           <div ref={box} className="v2-chat h-[19rem] space-y-2 overflow-y-auto px-3 py-4" aria-live="polite">
             {msgs.map((m, i) => (
               <div key={i} className={`flex ${m.from === 'b' ? 'justify-start' : 'justify-end'}`}>
-                <div className={`v2-pop max-w-[85%] rounded-2xl px-3.5 py-2 text-[0.92rem] leading-snug shadow-sm ${m.from === 'b' ? 'rounded-br-md bg-white' : 'rounded-bl-md bg-[#d6e4ff]'}`}>{m.t}</div>
+                <div className={`v2-pop max-w-[85%] rounded-2xl px-3.5 py-2 text-[0.92rem] leading-snug shadow-sm ${m.from === 'b' ? 'rounded-br-md bg-white' : 'rounded-bl-md bg-[#d9fdd3]'}`}>{m.t}</div>
               </div>
             ))}
             {typing && <div className="flex justify-start"><div className="flex gap-1 rounded-2xl rounded-br-md bg-white px-4 py-3 shadow-sm"><i className="v2-dot" /><i className="v2-dot" style={{ animationDelay: '.15s' }} /><i className="v2-dot" style={{ animationDelay: '.3s' }} /></div></div>}
           </div>
-          <div className="flex min-h-[4.25rem] flex-wrap content-center gap-2 border-t border-[#e6e9f2] px-3 py-3">
+          <div className="flex min-h-[4.25rem] flex-wrap content-center gap-2 border-t border-[#e9edef] px-3 py-3">
             {opts.map(([label, next]) => (
               <button key={label} type="button" onClick={() => go(next, label)} className="v2-reply v2-pop">{label}</button>
             ))}
@@ -152,8 +152,8 @@ function Demo({ flowId, setFlowId }: { flowId: string; setFlowId: (id: string) =
           <div className="text-sm font-bold">מאחורי הקלעים</div>
           <p className="mt-1 text-xs v2-muted">מה הבוט מעדכן אצלכם במערכות, בזמן השיחה</p>
           <ul className="mt-3 space-y-2 text-sm">
-            {events.length === 0 && <li className="rounded-xl border border-dashed border-[#d5dbe8] px-3 py-2 text-xs v2-muted">לחצו על תשובה בשיחה ←</li>}
-            {events.map((e, i) => <li key={i} className="v2-pop rounded-xl bg-[#f3f6fc] px-3 py-2">{e}</li>)}
+            {events.length === 0 && <li className="rounded-xl border border-dashed border-[#d1d7db] px-3 py-2 text-xs v2-muted">לחצו על תשובה בשיחה ←</li>}
+            {events.map((e, i) => <li key={i} className="v2-pop rounded-xl bg-[#f0f2f5] px-3 py-2">{e}</li>)}
           </ul>
         </div>
       </div>
@@ -185,7 +185,7 @@ function MiniChat({ lines, tone }: { lines: [string, 'b' | 'c'][]; tone: string 
     <div className="flex h-full w-full flex-col justify-center gap-2 p-5" style={{ background: tone }}>
       {lines.map(([t, f], i) => (
         <div key={i} className={`flex ${f === 'b' ? 'justify-start' : 'justify-end'}`}>
-          <span className={`rounded-2xl px-3 py-1.5 text-xs shadow-sm ${f === 'b' ? 'bg-white text-[#0c1a4d]' : 'bg-[#d6e4ff] text-[#0c1a4d]'}`}>{t}</span>
+          <span className={`rounded-2xl px-3 py-1.5 text-xs shadow-sm ${f === 'b' ? 'bg-white text-[#111b21]' : 'bg-[#d9fdd3] text-[#111b21]'}`}>{t}</span>
         </div>
       ))}
     </div>
@@ -197,13 +197,13 @@ const NEW_PROJECTS: Card[] = [
     title: 'בוט סינון לידים למשרד עורכי דין',
     short: 'שואל שאלות סינון בכפתורים, מסמן לידים חמים ושולח דוח כל בוקר.',
     desc: 'בוט וואטסאפ שמקבל פניות ממודעות, שואל כמה שאלות סינון בכפתורים ומזהה מי רלוונטי למשרד. ליד חם מקבל הצעה לקבוע שיחה, וליד לא רלוונטי מקבל תשובה מנומסת. כל הלידים נכנסים לדשבורד ולגיליון, ועורכת הדין מקבלת דוח מסודר כל בוקר.',
-    visual: <MiniChat tone="#12306b" lines={[['מתי התרחש האירוע?', 'b'], ['בשנה האחרונה', 'c'], ['יש תיעוד רפואי?', 'b'], ['כן', 'c'], ['🟢 ליד חם נשלח לעורכת הדין', 'b']]} />,
+    visual: <MiniChat tone="#075e54" lines={[['מתי התרחש האירוע?', 'b'], ['בשנה האחרונה', 'c'], ['יש תיעוד רפואי?', 'b'], ['כן', 'c'], ['🟢 ליד חם נשלח לעורכת הדין', 'b']]} />,
   },
   {
     title: 'סוכן AI לתכנון מוזיקה לחתונה',
     short: 'משוחח עם הזוג, בונה פלייליסטים ומתאים די ג׳יי לפי סגנון ואזור.',
     desc: 'סוכן AI בוואטסאפ שמשוחח עם זוגות על המוזיקה שהם אוהבים, בונה פלייליסטים לקבלת פנים, לחופה ולרחבה, ממליץ על די ג׳ייז לפי סגנון ואזור, ושולח לדי ג׳יי סיכום מסודר. כולל דשבורד עם נתוני שימוש.',
-    visual: <MiniChat tone="#3b2366" lines={[['איזה סגנון אתם אוהבים?', 'b'], ['ים תיכוני ומסיבה', 'c'], ['🎵 בניתי לכם 3 פלייליסטים', 'b'], ['🤝 מצאתי 2 די ג׳ייז באזור', 'b']]} />,
+    visual: <MiniChat tone="#1f2c34" lines={[['איזה סגנון אתם אוהבים?', 'b'], ['ים תיכוני ומסיבה', 'c'], ['🎵 בניתי לכם 3 פלייליסטים', 'b'], ['🤝 מצאתי 2 די ג׳ייז באזור', 'b']]} />,
   },
 ]
 
@@ -216,8 +216,122 @@ function useReveal() {
 }
 
 const btn = 'inline-flex items-center justify-center rounded-full px-7 py-3 text-base font-medium transition'
-const field = 'mt-1.5 block w-full rounded-full border border-[#d5dbe8] bg-white px-5 py-3 text-base outline-none focus:border-[#1b71ff]'
+const field = 'mt-1.5 block w-full rounded-full border border-[#d1d7db] bg-white px-5 py-3 text-base outline-none focus:border-[#008069]'
 const H2 = 'pv-big text-[clamp(2rem,4.5vw,3.25rem)]'
+
+
+const Chev = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" /></svg>
+
+function Header({ tryFlow }: { tryFlow: (id: string) => void }) {
+  const [on, setOn] = useState(false)
+  const [drop, setDrop] = useState(false)
+  const [menu, setMenu] = useState(false)
+  const wrap = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const s = () => setOn(window.scrollY > 12)
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setDrop(false); setMenu(false) } }
+    const c = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setDrop(false) }
+    s(); window.addEventListener('scroll', s, { passive: true }); window.addEventListener('keydown', k); document.addEventListener('click', c)
+    return () => { window.removeEventListener('scroll', s); window.removeEventListener('keydown', k); document.removeEventListener('click', c) }
+  }, [])
+  const pick = (id: string) => { setDrop(false); setMenu(false); tryFlow(id) }
+  const links: [string, string][] = [['#portfolio', 'מה כבר בנינו'], ['#process', 'איך עובדים'], ['#faq', 'שאלות נפוצות']]
+  return (
+    <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 md:pt-5">
+      <div className={`v2-nav mx-auto max-w-6xl rounded-[1.75rem] px-3 py-2 md:rounded-full ${on || menu ? 'on' : ''}`}>
+        <div className="flex items-center justify-between">
+          <a href="#top" className="flex items-center gap-2 ps-2 text-lg font-bold tracking-tight"><img src="/icon.svg" alt="" width="28" height="28" />SochenAI</a>
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="ראשי">
+            <div ref={wrap} className="relative" onMouseEnter={() => setDrop(true)} onMouseLeave={() => setDrop(false)}>
+              <button type="button" className="v2-link" aria-expanded={drop} aria-haspopup="true" onClick={() => setDrop((d) => !d)}>פתרונות<Chev /></button>
+              {drop && (
+                <div className="absolute right-0 top-full pt-2">
+                  <div className="v2-drop v2-card w-[22rem] p-2 shadow-[0_20px_50px_-20px_rgba(17,27,33,.35)]">
+                    {USES.map((u) => (
+                      <button key={u.id} type="button" onClick={() => pick(u.id)} className="block w-full rounded-xl px-3 py-2.5 text-right hover:bg-[#f0f2f5]">
+                        <div className="font-bold">{u.t}</div>
+                        <div className="text-sm v2-muted">{u.b[0]} · לנסות בדמו</div>
+                      </button>
+                    ))}
+                    <a href="#uses" onClick={() => setDrop(false)} className="mt-1 block rounded-xl bg-[#f0f2f5] px-3 py-2.5 text-sm font-bold text-[#008069]">כל הפתרונות, גם מעבר לוואטסאפ ←</a>
+                  </div>
+                </div>
+              )}
+            </div>
+            {links.map(([h, t]) => <a key={h} href={h} className="v2-link">{t}</a>)}
+          </nav>
+          <div className="flex items-center gap-2">
+            <a href="#demo" className="hidden px-2 text-sm font-medium text-[#3b4a54] hover:text-[#111b21] lg:inline">לנסות דמו</a>
+            <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} bg-[#008069] px-5 py-2.5 text-sm text-white hover:bg-[#075e54]`}>דברו איתנו</a>
+            <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-[#f0f2f5] lg:hidden" aria-label="תפריט" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={menu ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} strokeLinecap="round" /></svg>
+            </button>
+          </div>
+        </div>
+        {menu && (
+          <nav className="v2-drop border-t border-[#e9edef] px-2 pb-2 pt-3 lg:hidden" aria-label="תפריט נייד">
+            <div className="px-2 text-xs font-bold v2-muted">פתרונות · לנסות בדמו</div>
+            <div className="mt-1 grid grid-cols-2 gap-1">
+              {USES.map((u) => <button key={u.id} type="button" onClick={() => pick(u.id)} className="rounded-xl px-3 py-2.5 text-right text-[0.95rem] hover:bg-[#f0f2f5]">{u.t}</button>)}
+            </div>
+            <div className="mt-2 border-t border-[#e9edef] pt-2">
+              {[['#uses', 'כל הפתרונות'] as [string, string], ...links].map(([h, t]) => <a key={h} href={h} onClick={() => setMenu(false)} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-[#f0f2f5]">{t}</a>)}
+            </div>
+          </nav>
+        )}
+      </div>
+    </header>
+  )
+}
+
+function Rail({ cards }: { cards: Card[] }) {
+  const ref = useRef<HTMLElement>(null)
+  const view = useRef<HTMLDivElement>(null)
+  const track = useRef<HTMLDivElement>(null)
+  const p = useProgress(ref)
+  const [dist, setDist] = useState(0)
+  useEffect(() => {
+    const m = () => { if (track.current && view.current) setDist(Math.max(0, track.current.offsetWidth - view.current.clientWidth)) }
+    m()
+    const ro = new ResizeObserver(m)
+    if (track.current) ro.observe(track.current)
+    if (view.current) ro.observe(view.current)
+    return () => ro.disconnect()
+  }, [])
+  const x = clamp((p - 0.04) / 0.9) * dist
+  return (
+    <section ref={ref} id="portfolio" className="relative" style={{ height: `calc(100svh + ${Math.round(dist * 1.15)}px)` }}>
+      <div className="sticky top-0 flex h-[100svh] flex-col justify-center overflow-hidden pt-16">
+        <div className="mx-auto w-full max-w-6xl px-5">
+          <div className="flex items-end justify-between gap-4">
+            <h2 className={H2}>מה כבר <span style={{ color: BLUE }}>בנינו</span></h2>
+            <span className="pb-2 text-sm v2-muted">המשיכו לגלול ←</span>
+          </div>
+          <div className="mt-4 h-1 overflow-hidden rounded-full bg-[#e9edef]"><div className="h-full rounded-full bg-[#25d366]" style={{ width: `${(dist ? x / dist : 0) * 100}%` }} /></div>
+        </div>
+        <div className="mx-auto mt-6 w-full max-w-6xl px-5">
+          <div ref={view}>
+            <div ref={track} className="flex w-max items-start gap-4 will-change-transform" style={{ transform: `translate3d(${x}px,0,0)` }}>
+              {cards.map((c) => (
+                <details key={c.title} className="v2-card w-[80vw] max-w-[22rem] flex-none overflow-hidden md:w-[22rem]">
+                  <summary>
+                    <div className="h-40 overflow-hidden md:h-44" dir="ltr" aria-hidden="true">{c.visual}</div>
+                    <div className="p-5">
+                      <h3 className="text-lg font-bold">{c.title}</h3>
+                      <p className="mt-1.5 v2-muted">{c.short}</p>
+                      <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#008069]"><span className="v2-plus">+</span>עוד פרטים</span>
+                    </div>
+                  </summary>
+                  <p className="border-t border-[#e9edef] px-5 pb-5 pt-3 text-[0.95rem] leading-relaxed v2-muted">{c.desc}</p>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  )
+}
 
 function V2() {
   useReveal()
@@ -229,33 +343,21 @@ function V2() {
     ...projects.map((p) => ({ title: p.title, short: SHORT[p.title] ?? '', desc: p.desc, visual: <Thumb p={p} /> })),
   ]
   const tryFlow = (id: string) => { setFlowId(id); document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
-  const row = useRef<HTMLDivElement>(null)
 
   return (
     <div className="v2">
-      <header className="sticky top-0 z-40 border-b border-[#eceef4] bg-[#fbfbf9]/85 backdrop-blur">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
-          <a href="#top" className="flex items-center gap-2 text-lg font-extrabold"><img src="/icon.svg" alt="" width="28" height="28" />SochenAI</a>
-          <nav className="hidden gap-7 text-sm md:flex">
-            <a href="#uses" className="hover:text-[#1b71ff]">למי זה מתאים</a>
-            <a href="#impact" className="hover:text-[#1b71ff]">האימפקט</a>
-            <a href="#portfolio" className="hover:text-[#1b71ff]">מה כבר בנינו</a>
-            <a href="#faq" className="hover:text-[#1b71ff]">שאלות נפוצות</a>
-          </nav>
-          <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} bg-[#0c1a4d] px-5 py-2 text-sm text-white hover:bg-[#1b71ff]`}>דברו איתנו</a>
-        </div>
-      </header>
+      <Header tryFlow={tryFlow} />
 
       <main>
-        <section id="top" className="px-5 pb-16 pt-12 md:pt-16">
+        <section id="top" className="px-5 pb-16 pt-28 md:pt-32">
           <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[1fr_1.15fr]">
             <div>
-              <span className="inline-block rounded-full bg-[#eaf1ff] px-3 py-1 text-sm font-medium text-[#1b71ff]">סוכני AI לוואטסאפ ולעסק</span>
+              <span className="inline-block rounded-full bg-[#e7fce3] px-3 py-1 text-sm font-medium text-[#008069]">סוכני AI לוואטסאפ ולעסק</span>
               <h1 className="pv-big mt-5 text-[clamp(2.4rem,5.4vw,4.25rem)]">העבודה החוזרת בעסק שלכם? <span style={{ color: BLUE }}>שתעשה את עצמה</span></h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed v2-muted md:text-xl">אנחנו בונים סוכני AI ואוטומציות שעונים ללקוחות, קובעים תורים, מוציאים קבלות ועוקבים אחרי הוצאות. ואתם תעשו את מה שאתם טובים בו באמת.</p>
               <div className="mt-8 flex flex-wrap gap-3">
-                <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} v2-pulse bg-[#1b71ff] text-white hover:bg-[#0c1a4d]`}>לשיחת היכרות ללא עלות ←</a>
-                <a href="#uses" className={`${btn} border border-[#d5dbe8] bg-white hover:border-[#0c1a4d]`}>למי זה מתאים</a>
+                <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} v2-pulse bg-[#008069] text-white hover:bg-[#111b21]`}>לשיחת היכרות ללא עלות ←</a>
+                <a href="#uses" className={`${btn} border border-[#d1d7db] bg-white hover:border-[#111b21]`}>למי זה מתאים</a>
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm v2-muted">
                 <li>✓ עונה 24/7</li><li>✓ מתחבר למערכות שלכם</li><li>✓ מעביר לנציג כשצריך</li>
@@ -279,13 +381,13 @@ function V2() {
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {USES.map((u) => (
                 <div key={u.id} className="v2-r v2-card flex flex-col p-6">
-                  <h3 className="text-xl font-extrabold">{u.t}</h3>
+                  <h3 className="text-xl font-bold">{u.t}</h3>
                   <ul className="mt-3 flex-1 space-y-1.5 v2-muted">{u.b.map((x) => <li key={x}>• {x}</li>)}</ul>
-                  <button type="button" onClick={() => tryFlow(u.id)} className="mt-5 self-start text-sm font-bold text-[#1b71ff] hover:underline">לנסות בדמו ↑</button>
+                  <button type="button" onClick={() => tryFlow(u.id)} className="mt-5 self-start text-sm font-bold text-[#008069] hover:underline">לנסות בדמו ↑</button>
                 </div>
               ))}
-              <div className="v2-r v2-card flex flex-col bg-[#0c1a4d] p-6 text-white" style={{ background: '#0c1a4d' }}>
-                <h3 className="text-xl font-extrabold">ומעבר לוואטסאפ</h3>
+              <div className="v2-r v2-card flex flex-col bg-[#111b21] p-6 text-white" style={{ background: '#111b21' }}>
+                <h3 className="text-xl font-bold">ומעבר לוואטסאפ</h3>
                 <ul className="mt-3 space-y-2 text-white/85">{services.slice(1).map((s) => <li key={s.t}><b className="text-white">{s.t}:</b> {s.d}</li>)}</ul>
               </div>
             </div>
@@ -293,8 +395,7 @@ function V2() {
         </section>
 
         <section id="impact" className="v2-band mx-3 my-10 rounded-[2rem] md:mx-6">
-          <Dominoes />
-          <Week />
+          <Week accent="#25d366" />
         </section>
 
         <section className="px-5 py-16">
@@ -303,8 +404,8 @@ function V2() {
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {TRUST.map((x) => (
                 <div key={x.t} className="v2-r v2-card p-6">
-                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#eaf1ff] text-[#1b71ff]">✓</div>
-                  <h3 className="mt-4 text-lg font-extrabold">{x.t}</h3>
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#e7fce3] text-[#008069]">✓</div>
+                  <h3 className="mt-4 text-lg font-bold">{x.t}</h3>
                   <p className="mt-1.5 v2-muted">{x.d}</p>
                 </div>
               ))}
@@ -312,32 +413,7 @@ function V2() {
           </div>
         </section>
 
-        <section id="portfolio" className="px-5 py-16">
-          <div className="mx-auto max-w-6xl">
-            <div className="flex items-end justify-between gap-4">
-              <h2 className={`v2-r ${H2}`}>מה כבר <span style={{ color: BLUE }}>בנינו</span></h2>
-              <div className="hidden gap-2 md:flex">
-                <button type="button" aria-label="הקודם" onClick={() => row.current?.scrollBy({ left: 380, behavior: 'smooth' })} className="h-11 w-11 rounded-full border border-[#d5dbe8] bg-white text-xl hover:border-[#0c1a4d]">→</button>
-                <button type="button" aria-label="הבא" onClick={() => row.current?.scrollBy({ left: -380, behavior: 'smooth' })} className="h-11 w-11 rounded-full border border-[#d5dbe8] bg-white text-xl hover:border-[#0c1a4d]">←</button>
-              </div>
-            </div>
-            <div ref={row} className="v2-row mt-8 flex snap-x snap-mandatory items-start gap-4 overflow-x-auto pb-4">
-              {cards.map((c) => (
-                <details key={c.title} className="v2-card w-[85%] flex-none snap-start overflow-hidden md:w-[22rem]">
-                  <summary>
-                    <div className="h-44 overflow-hidden" dir="ltr" aria-hidden="true">{c.visual}</div>
-                    <div className="p-5">
-                      <h3 className="text-lg font-extrabold">{c.title}</h3>
-                      <p className="mt-1.5 v2-muted">{c.short}</p>
-                      <span className="mt-3 inline-flex items-center gap-1.5 text-sm font-bold text-[#1b71ff]"><span className="v2-plus">+</span>עוד פרטים</span>
-                    </div>
-                  </summary>
-                  <p className="border-t border-[#e6e9f2] px-5 pb-5 pt-3 text-[0.95rem] leading-relaxed v2-muted">{c.desc}</p>
-                </details>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Rail cards={cards} />
 
         <section id="process" className="px-5 py-16">
           <div className="mx-auto max-w-6xl">
@@ -346,7 +422,7 @@ function V2() {
               {steps.map((s, i) => (
                 <li key={s.t} className="v2-r v2-card flex gap-4 p-5">
                   <span className="pv-big text-3xl" style={{ color: CORAL }}>{i + 1}</span>
-                  <div><h3 className="font-extrabold">{s.t}</h3><p className="mt-1 text-sm v2-muted">{s.d}</p></div>
+                  <div><h3 className="font-bold">{s.t}</h3><p className="mt-1 text-sm v2-muted">{s.d}</p></div>
                 </li>
               ))}
             </ol>
@@ -356,10 +432,10 @@ function V2() {
         <section id="faq" className="px-5 py-16">
           <div className="mx-auto max-w-3xl">
             <h2 className={`v2-r ${H2}`}>שאלות נפוצות</h2>
-            <div className="mt-8 divide-y divide-[#e6e9f2] border-y border-[#e6e9f2]">
+            <div className="mt-8 divide-y divide-[#e9edef] border-y border-[#e9edef]">
               {faqs.map((f) => (
                 <details key={f.q} className="py-4">
-                  <summary className="flex items-center justify-between gap-4 text-lg font-bold">{f.q}<span className="v2-plus text-2xl text-[#1b71ff]">+</span></summary>
+                  <summary className="flex items-center justify-between gap-4 text-lg font-bold">{f.q}<span className="v2-plus text-2xl text-[#008069]">+</span></summary>
                   <p className="mt-3 leading-relaxed v2-muted">{f.a}</p>
                 </details>
               ))}
@@ -375,7 +451,7 @@ function V2() {
               <label className="block text-sm font-medium">שם העסק<input name="business" autoComplete="organization" value={form.business} onChange={(e) => setForm({ ...form, business: e.target.value })} className={field} /></label>
               <label className="block text-sm font-medium">במה נוכל לעזור?<input name="help" autoComplete="off" value={form.help} onChange={(e) => setForm({ ...form, help: e.target.value })} className={field} /></label>
               <button type="submit" tabIndex={-1} aria-hidden="true" className="sr-only">שליחה</button>
-              <a href={href} target="_blank" rel="noopener noreferrer" className={`${btn} w-full bg-[#1b71ff] text-white hover:bg-[#0c1a4d]`}>שליחה בוואטסאפ</a>
+              <a href={href} target="_blank" rel="noopener noreferrer" className={`${btn} w-full bg-[#008069] text-white hover:bg-[#111b21]`}>שליחה בוואטסאפ</a>
             </form>
           </div>
         </section>
