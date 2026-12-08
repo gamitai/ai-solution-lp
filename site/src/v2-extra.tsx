@@ -86,7 +86,8 @@ const now = () => { const d = new Date(); return `${d.getHours()}:${String(d.get
 export function ChatForm() {
   const [form, setForm] = useState({ name: '', business: '', help: '' })
   const [step, setStep] = useState(0)
-  const [log, setLog] = useState<{ from: 'b' | 'c'; t: string; at: string }[]>([{ from: 'b', t: STEPS[0].q, at: now() }])
+  const [log, setLog] = useState<{ from: 'b' | 'c'; t: string; at: string }[]>([{ from: 'b', t: STEPS[0].q, at: '' }])
+  useEffect(() => setLog((l) => l.map((m, i) => (i === 0 && !m.at ? { ...m, at: now() } : m))), [])
   const [val, setVal] = useState('')
   const [typing, setTyping] = useState(false)
   const box = useRef<HTMLDivElement>(null)

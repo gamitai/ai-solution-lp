@@ -1,8 +1,8 @@
 import { renderToString } from 'react-dom/server'
-import App from './App'
+import V2 from './v2'
 
 export { faqs, projects, services, steps } from './App'
 
 export function render() {
-  return renderToString(<App />)
+  return renderToString(<V2 />)
 }

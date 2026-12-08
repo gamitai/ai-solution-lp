@@ -1,10 +1,9 @@
-import { StrictMode, useCallback, useEffect, useRef, useState } from 'react'
-import { createRoot } from 'react-dom/client'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './index.css'
 import './App.css'
 import '@fontsource-variable/noto-sans-hebrew'
 import './v2.css'
-import { faqs, projects, services, wa, OPENING, Thumb, Process, serviceIcons } from './App'
+import { faqs, projects, services, wa, OPENING, Thumb, Process, serviceIcons, JsonLd } from './App'
 import { Battle, ChatForm, Marquee } from './v2-extra'
 
 const WA = '#25d366'
@@ -215,14 +214,6 @@ function Demo({ flowId, setFlowId }: { flowId: string | null; setFlowId: (id: st
 }
 
 /* ---------- Content ---------- */
-const USES = [
-  { id: 'battle', i: '⚔️', t: 'חברות מוצר ומכירות', s: 'השוואה מול מתחרים שמתעדכנת לבד' },
-  { id: 'salon', i: '✂️', t: 'מספרות וקוסמטיקה', s: 'תורים ותזכורות בלי טלפונים' },
-  { id: 'clinic', i: '🩺', t: 'קליניקות ומטפלים', s: 'ביטולים, הזזות ורשימת המתנה' },
-  { id: 'studio', i: '🏋️', t: 'סטודיו ואימונים', s: 'הרשמה, כרטיסייה ותשלום' },
-  { id: 'leads', i: '⚖️', t: 'משרדים ונותני שירות', s: 'סינון לידים ודוח כל בוקר' },
-  { id: 'music', i: '🎧', t: 'אירועים ומוזיקה', s: 'פלייליסטים והתאמת ספקים' },
-]
 
 
 type Card = { title: string; short: string; desc: string; visual: React.ReactNode }
@@ -266,63 +257,35 @@ const btn = 'inline-flex items-center justify-center rounded-full px-7 py-3 text
 const pill = 'inline-flex items-center justify-center rounded-full px-8 py-3 text-lg font-medium text-white transition'
 
 
-const Chev = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d="M19 9l-7 7-7-7" strokeLinecap="round" strokeLinejoin="round" /></svg>
-
-function Header({ tryFlow }: { tryFlow: (id: string) => void }) {
+function Header() {
   const [on, setOn] = useState(false)
-  const [drop, setDrop] = useState(false)
   const [menu, setMenu] = useState(false)
-  const wrap = useRef<HTMLDivElement>(null)
   useEffect(() => {
     const s = () => setOn(window.scrollY > 12)
-    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setDrop(false); setMenu(false) } }
-    const c = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as HTMLElement)) setDrop(false) }
-    s(); window.addEventListener('scroll', s, { passive: true }); window.addEventListener('keydown', k); document.addEventListener('click', c)
-    return () => { window.removeEventListener('scroll', s); window.removeEventListener('keydown', k); document.removeEventListener('click', c) }
+    const k = (e: KeyboardEvent) => { if (e.key === 'Escape') setMenu(false) }
+    s(); window.addEventListener('scroll', s, { passive: true }); window.addEventListener('keydown', k)
+    return () => { window.removeEventListener('scroll', s); window.removeEventListener('keydown', k) }
   }, [])
-  const pick = (id: string) => { setDrop(false); setMenu(false); tryFlow(id) }
-  const links: [string, string][] = [['#portfolio', 'מה כבר בנינו'], ['#process', 'איך זה עובד'], ['#faq', 'שאלות נפוצות']]
+  const links: [string, string][] = [['#services', 'פתרונות'], ['#portfolio', 'מה כבר בנינו'], ['#process', 'איך זה עובד'], ['#faq', 'שאלות נפוצות']]
   return (
     <header className="fixed inset-x-0 top-0 z-40 px-3 pt-3 md:pt-5">
       <div className={`v2-nav mx-auto max-w-6xl rounded-[1.75rem] px-3 py-2 md:rounded-full ${on || menu ? 'on' : ''}`}>
         <div className="flex items-center justify-between">
           <a href="#top" className="flex items-center gap-2 ps-2 text-lg font-bold tracking-tight"><img src="/icon.svg" alt="" width="28" height="28" />SochenAI</a>
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="ראשי">
-            <div ref={wrap} className="relative" onMouseEnter={() => setDrop(true)} onMouseLeave={() => setDrop(false)}>
-              <button type="button" className="v2-link" aria-expanded={drop} aria-haspopup="true" onClick={() => setDrop((d) => !d)}>פתרונות<Chev /></button>
-              {drop && (
-                <div className="absolute right-0 top-full pt-2">
-                  <div className="v2-drop v2-card w-[22rem] p-2 shadow-[0_20px_50px_-20px_rgba(17,27,33,.35)]">
-                    {USES.map((u) => (
-                      <button key={u.id} type="button" onClick={() => pick(u.id)} className="block w-full rounded-xl px-3 py-2.5 text-right hover:bg-white/70">
-                        <div className="font-bold">{u.t}</div>
-                        <div className="text-sm v2-muted">{u.s}</div>
-                      </button>
-                    ))}
-                    <a href="#services" onClick={() => setDrop(false)} className="mt-1 block rounded-xl bg-white/60 px-3 py-2.5 text-sm font-semibold text-[#008069]">כל הפתרונות, גם מעבר לוואטסאפ ←</a>
-                  </div>
-                </div>
-              )}
-            </div>
+          <nav className="hidden items-center gap-1 lg:flex" aria-label="ניווט ראשי">
             {links.map(([h, t]) => <a key={h} href={h} className="v2-link">{t}</a>)}
           </nav>
           <div className="flex items-center gap-2">
             <a href="#demo" className="hidden px-2 text-sm font-medium text-[#3b4a54] hover:text-[#111b21] lg:inline">לנסות דמו</a>
-            <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} v2-solid px-5 py-2.5 text-sm `}>דברו איתנו</a>
-            <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/70 lg:hidden" aria-label="תפריט" aria-expanded={menu} onClick={() => setMenu((m) => !m)}>
+            <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${btn} v2-solid px-5 py-2.5 text-sm`}>דברו איתנו</a>
+            <button type="button" className="flex h-11 w-11 items-center justify-center rounded-full hover:bg-white/70 lg:hidden" aria-label="תפריט" aria-expanded={menu} aria-controls="mobile-menu" onClick={() => setMenu((m) => !m)}>
               <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><path d={menu ? 'M6 6l12 12M18 6L6 18' : 'M4 7h16M4 12h16M4 17h16'} strokeLinecap="round" /></svg>
             </button>
           </div>
         </div>
         {menu && (
-          <nav className="v2-drop border-t border-[#e9edef] px-2 pb-2 pt-3 lg:hidden" aria-label="תפריט נייד">
-            <div className="px-2 text-xs font-bold v2-muted">פתרונות · לנסות בדמו</div>
-            <div className="mt-1 grid grid-cols-2 gap-1">
-              {USES.map((u) => <button key={u.id} type="button" onClick={() => pick(u.id)} className="rounded-xl px-3 py-2.5 text-right text-[0.95rem] hover:bg-white/70">{u.t}</button>)}
-            </div>
-            <div className="mt-2 border-t border-[#e9edef] pt-2">
-              {[['#services', 'כל הפתרונות'] as [string, string], ...links].map(([h, t]) => <a key={h} href={h} onClick={() => setMenu(false)} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-white/70">{t}</a>)}
-            </div>
+          <nav id="mobile-menu" className="v2-drop border-t border-black/10 px-2 pb-2 pt-2 lg:hidden" aria-label="תפריט נייד">
+            {[...links, ['#demo', 'לנסות דמו'] as [string, string]].map(([h, t]) => <a key={h} href={h} onClick={() => setMenu(false)} className="block rounded-xl px-3 py-3 text-base font-medium hover:bg-white/70">{t}</a>)}
           </nav>
         )}
       </div>
@@ -330,7 +293,7 @@ function Header({ tryFlow }: { tryFlow: (id: string) => void }) {
   )
 }
 
-function V2() {
+export default function V2() {
   useReveal()
   const [flowId, setFlowId] = useState<string | null>(null)
   const [tab, setTab] = useState<'wa' | 'battle'>('wa')
@@ -338,11 +301,10 @@ function V2() {
     ...NEW_PROJECTS,
     ...projects.map((p) => ({ title: p.title, desc: p.desc, visual: <Thumb p={p} /> })),
   ]
-  const tryFlow = (id: string) => { if (id === 'battle') setTab('battle'); else { setTab('wa'); setFlowId(id) }; document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
 
   return (
     <div className="v2">
-      <Header tryFlow={tryFlow} />
+      <Header />
 
       <main>
         {/* Hero: same copy as the main page, the demo instead of the illustration */}
@@ -429,6 +391,8 @@ function V2() {
         </section>
       </main>
 
+      <JsonLd />
+
       <footer className="py-6 text-center text-sm text-black/50">© {new Date().getFullYear()} SochenAI | פתרונות עסקיים עם סוכני AI</footer>
 
       <a href={wa(OPENING)} target="_blank" rel="noreferrer" aria-label="שלחו הודעה בוואטסאפ" className="wa-pulse fixed bottom-[calc(2.25rem+env(safe-area-inset-bottom))] left-5 z-50 flex h-14 w-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg transition hover:scale-110">
@@ -438,4 +402,3 @@ function V2() {
   )
 }
 
-createRoot(document.getElementById('root')!).render(<StrictMode><V2 /></StrictMode>)

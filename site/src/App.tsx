@@ -955,4 +955,4 @@ export default function App() {
   )
 }
 
-export { faqs, projects, services, steps, buildMessage, wa, OPENING, Woman, Thumb, Process, serviceIcons }
+export { faqs, projects, services, steps, buildMessage, wa, OPENING, Woman, Thumb, Process, serviceIcons, JsonLd }
