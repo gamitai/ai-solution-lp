@@ -45,7 +45,7 @@ html:not(.js) .v2-r { opacity: 1; transform: none; }
 
 /* iOS segmented control */
 .v2-seg { display: flex; padding: 3px; border-radius: 12px; background: rgba(118,118,128,.14); }
-.v2-seg button { flex: 1; padding: .45rem .5rem; border-radius: 9px; font-size: .9rem; font-weight: 500; transition: all .25s; }
+.v2-seg button { flex: 1; white-space: nowrap; padding: .45rem .5rem; border-radius: 9px; font-size: .9rem; font-weight: 500; transition: all .25s; }
 .v2-seg button[aria-pressed="true"] { background: #fff; font-weight: 600; box-shadow: 0 3px 8px rgba(0,0,0,.12), 0 1px 1px rgba(0,0,0,.04); }
 
 /* iPhone + WhatsApp iOS */

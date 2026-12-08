@@ -4,8 +4,9 @@ import './index.css'
 import './App.css'
 import '@fontsource-variable/noto-sans-hebrew'
 import './v2.css'
-import { faqs, projects, services, steps, buildMessage, wa, OPENING, Thumb } from './App'
+import { faqs, projects, services, steps, wa, OPENING, Thumb } from './App'
 import { SHORT, Week, useProgress, clamp } from './impact'
+import { Battle, ChatForm } from './v2-extra'
 
 const BLUE = '#008069'
 const CORAL = '#00a884'
@@ -220,6 +221,7 @@ function Demo({ flowId, setFlowId }: { flowId: string; setFlowId: (id: string) =
 
 /* ---------- Content ---------- */
 const USES = [
+  { id: 'battle', t: 'חברות מוצר ומכירות', b: ['השוואה מול מתחרים שמתעדכנת לבד', 'מחירים, פיצ׳רים ואבטחה בטבלה אחת', 'משפט מכירה מוכן לכל פרמטר'] },
   { id: 'salon', t: 'מספרות וקוסמטיקה', b: ['עונה על מחירים ושעות', 'קובע ומזיז תורים לבד', 'שולח תזכורות ומצמצם אי-הגעה'] },
   { id: 'clinic', t: 'קליניקות ומטפלים', b: ['ביטול והזזת תורים בלי טלפון', 'רשימת המתנה שמתמלאת לבד', 'טפסים ותזכורות לפני טיפול'] },
   { id: 'studio', t: 'סטודיו ואימונים', b: ['הרשמה לאימונים וכרטיסייה', 'תשלום וחידוש בקישור', 'מעקב התקדמות ושיאים'] },
@@ -272,7 +274,6 @@ function useReveal() {
 }
 
 const btn = 'inline-flex items-center justify-center rounded-full px-7 py-3 text-base font-medium transition'
-const field = 'v2-field'
 const H2 = 'pv-big text-[clamp(2rem,4.5vw,3.25rem)]'
 
 
@@ -286,7 +287,7 @@ function Header({ tryFlow }: { tryFlow: (id: string) => void }) {
   useEffect(() => {
     const s = () => setOn(window.scrollY > 12)
     const k = (e: KeyboardEvent) => { if (e.key === 'Escape') { setDrop(false); setMenu(false) } }
-    const c = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as Node)) setDrop(false) }
+    const c = (e: MouseEvent) => { if (!wrap.current?.contains(e.target as HTMLElement)) setDrop(false) }
     s(); window.addEventListener('scroll', s, { passive: true }); window.addEventListener('keydown', k); document.addEventListener('click', c)
     return () => { window.removeEventListener('scroll', s); window.removeEventListener('keydown', k); document.removeEventListener('click', c) }
   }, [])
@@ -392,13 +393,12 @@ function Rail({ cards }: { cards: Card[] }) {
 function V2() {
   useReveal()
   const [flowId, setFlowId] = useState('salon')
-  const [form, setForm] = useState({ name: '', business: '', help: '' })
-  const href = wa(buildMessage(form))
+  const [tab, setTab] = useState<'wa' | 'battle'>('wa')
   const cards: Card[] = [
     ...NEW_PROJECTS,
     ...projects.map((p) => ({ title: p.title, short: SHORT[p.title] ?? '', desc: p.desc, visual: <Thumb p={p} /> })),
   ]
-  const tryFlow = (id: string) => { setFlowId(id); document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
+  const tryFlow = (id: string) => { if (id === 'battle') setTab('battle'); else { setTab('wa'); setFlowId(id) }; document.getElementById('demo')?.scrollIntoView({ behavior: 'smooth', block: 'center' }) }
 
   return (
     <div className="v2">
@@ -408,7 +408,7 @@ function V2() {
         <section id="top" className="px-5 pb-16 pt-28 md:pt-32">
           <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.15fr)]">
             <div>
-              <span className="v2-chip inline-flex items-center gap-2 !py-1 text-sm font-medium text-[#008069]"><i className="h-2 w-2 rounded-full bg-[#25d366]" />סוכני AI לוואטסאפ ולעסק</span>
+              <span className="v2-chip inline-flex items-center gap-2 !py-1 text-sm font-medium text-[#008069]"><i className="h-2 w-2 rounded-full bg-[#25d366]" />סוכני AI ואוטומציות לעסק</span>
               <h1 className="pv-big mt-5 text-[clamp(2.4rem,5.4vw,4.25rem)]">העבודה החוזרת בעסק שלכם? <span style={{ color: BLUE }}>שתעשה את עצמה</span></h1>
               <p className="mt-6 max-w-xl text-lg leading-relaxed v2-muted md:text-xl">אנחנו בונים סוכני AI ואוטומציות שעונים ללקוחות, קובעים תורים, מוציאים קבלות ועוקבים אחרי הוצאות. ואתם תעשו את מה שאתם טובים בו באמת.</p>
               <div className="mt-8 flex flex-wrap gap-3">
@@ -416,12 +416,20 @@ function V2() {
                 <a href="#uses" className={`${btn} v2-glassbtn`}>למי זה מתאים</a>
               </div>
               <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm v2-muted">
-                <li>✓ עונה 24/7</li><li>✓ מתחבר למערכות שלכם</li><li>✓ מעביר לנציג כשצריך</li>
+                <li>✓ עובד 24/7</li><li>✓ מתחבר למערכות שלכם</li><li>✓ מעביר לנציג כשצריך</li>
               </ul>
             </div>
             <div id="demo" className="v2-card p-4 md:p-6">
-              <div className="mb-3 text-sm font-semibold">נסו בעצמכם: בחרו סוג עסק ולחצו על תשובה</div>
-              <Demo flowId={flowId} setFlowId={setFlowId} />
+              <div className="v2-seg mb-4" role="tablist" aria-label="בחירת דמו">
+                <button type="button" role="tab" aria-selected={tab === 'wa'} aria-pressed={tab === 'wa'} onClick={() => setTab('wa')}>💬 סוכן וואטסאפ</button>
+                <button type="button" role="tab" aria-selected={tab === 'battle'} aria-pressed={tab === 'battle'} onClick={() => setTab('battle')}>⚔️ מול מתחרים</button>
+              </div>
+              {tab === 'wa' ? (
+                <>
+                  <div className="mb-3 text-sm font-semibold">נסו בעצמכם: בחרו סוג עסק ולחצו על תשובה</div>
+                  <Demo flowId={flowId} setFlowId={setFlowId} />
+                </>
+              ) : <Battle />}
             </div>
           </div>
         </section>
@@ -442,9 +450,9 @@ function V2() {
                   <button type="button" onClick={() => tryFlow(u.id)} className="mt-5 self-start text-sm font-bold text-[#008069] hover:underline">לנסות בדמו ↑</button>
                 </div>
               ))}
-              <div className="v2-r v2-card v2-dark flex flex-col p-6">
+              <div className="v2-r v2-card v2-dark flex flex-col p-6 sm:col-span-2 lg:col-span-3">
                 <h3 className="text-xl font-bold">ומעבר לוואטסאפ</h3>
-                <ul className="mt-3 space-y-2 text-white/85">{services.slice(1).map((s) => <li key={s.t}><b className="text-white">{s.t}:</b> {s.d}</li>)}</ul>
+                <ul className="mt-3 space-y-2 text-white/85 lg:grid lg:grid-cols-3 lg:gap-6 lg:space-y-0">{services.slice(1).map((s) => <li key={s.t}><b className="text-white">{s.t}:</b> {s.d}</li>)}</ul>
               </div>
             </div>
           </div>
@@ -500,15 +508,10 @@ function V2() {
         </section>
 
         <section id="contact" className="px-5 py-16">
-          <div className="v2-r v2-card mx-auto max-w-xl p-7 text-center md:p-10">
+          <div className="v2-r v2-card mx-auto max-w-xl p-5 text-center md:p-10">
             <h2 className="pv-big text-[clamp(1.8rem,4vw,2.6rem)]">רוצים לבדוק מה AI יכול <span style={{ color: BLUE }}>לחסוך אצלכם?</span></h2>
-            <form className="mt-7 space-y-4 text-right" onSubmit={(e) => { e.preventDefault(); window.open(href, '_blank', 'noopener') }}>
-              <label className="block text-sm font-medium">שם<input name="name" autoComplete="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} className={field} /></label>
-              <label className="block text-sm font-medium">שם העסק<input name="business" autoComplete="organization" value={form.business} onChange={(e) => setForm({ ...form, business: e.target.value })} className={field} /></label>
-              <label className="block text-sm font-medium">במה נוכל לעזור?<input name="help" autoComplete="off" value={form.help} onChange={(e) => setForm({ ...form, help: e.target.value })} className={field} /></label>
-              <button type="submit" tabIndex={-1} aria-hidden="true" className="sr-only">שליחה</button>
-              <a href={href} target="_blank" rel="noopener noreferrer" className={`${btn} w-full v2-solid `}>שליחה בוואטסאפ</a>
-            </form>
+            <p className="mt-3 v2-muted">ענו על 3 שאלות קצרות, וההודעה תישלח אלינו בוואטסאפ.</p>
+            <div className="mt-7"><ChatForm /></div>
           </div>
         </section>
       </main>
