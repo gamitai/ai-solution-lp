@@ -130,7 +130,7 @@ export function ChatForm() {
           <img src="/icon.svg" alt="" width="36" height="36" className="h-9 w-9 rounded-full bg-white p-1" />
           <div className="min-w-0 flex-1 leading-tight"><div className="text-[0.95rem] font-semibold">SochenAI</div><div className="text-xs text-[#667781]">{typing ? 'מקליד…' : 'עונים בדרך כלל תוך שעה'}</div></div>
         </div>
-        <div ref={box} className="v2-chat v2-scroll h-[22rem] space-y-1.5 overflow-y-auto px-3 py-3" aria-live="polite">
+        <div ref={box} className="v2-chat v2-scroll h-[17rem] space-y-1.5 overflow-y-auto px-3 py-3" aria-live="polite">
           {log.map((m, i) => (
             <div key={i} className={`flex ${m.from === 'b' ? 'justify-start' : 'justify-end'}`}>
               <div className={`v2-pop v2-bub ${m.from === 'b' ? 'in' : 'out'}`}><span>{m.t}</span><span className="v2-meta">{m.at}{m.from === 'c' && <b className="text-[#53bdeb]"> ✓✓</b>}</span></div>

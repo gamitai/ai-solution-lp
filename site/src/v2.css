@@ -87,3 +87,16 @@ html:not(.js) .v2-r { opacity: 1; transform: none; }
 .v2 .gtip strong { color: #008069; }
 .v2 .gcard button:focus-visible { outline-color: #00a884; }
 .v2 .gal-arrow { background: rgba(255,255,255,.75); -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); }
+
+/* Layout of the main page, WhatsApp theme */
+.v2 { background: #fcfcfc; }
+.v2::before { display: none; }
+.v2-hero { background: radial-gradient(60% 60% at 15% 100%, rgba(37,211,102,.55) 0%, transparent 70%), radial-gradient(50% 60% at 90% 0%, #128c7e 0%, transparent 70%), #075e54; }
+.v2-democard { background: rgba(255,255,255,.9); box-shadow: 0 30px 70px -30px rgba(0,0,0,.45); }
+.v2-contact { background: radial-gradient(50% 70% at 85% 0%, #128c7e 0%, transparent 70%), #075e54; }
+.v2-contact .v2-phone { text-align: right; }
+.v2-proc ol > span:nth-child(2) { background: #00a884 !important; }
+.v2 .step.on .step-dot { background: #00a884; border-color: #00a884; box-shadow: 0 0 0 6px rgba(0,168,132,.15); }
+.v2 .step.on .step-card { border-color: rgba(0,168,132,.35); box-shadow: 0 10px 30px -12px rgba(0,168,132,.35); }
+.v2 .faq summary::after { color: #00a884; }
+.v2 h2, .v2 h3, .v2 strong { letter-spacing: -0.01em; }
