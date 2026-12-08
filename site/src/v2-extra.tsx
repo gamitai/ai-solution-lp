@@ -157,3 +157,127 @@ export function ChatForm() {
     </div>
   )
 }
+
+/* ---------- "What we built": endless auto-scrolling row like the main page, with tooltips ---------- */
+export type GCard = { title: string; desc: string; visual: React.ReactNode }
+const LOOPS = 5
+
+export function Marquee({ cards }: { cards: GCard[] }) {
+  const row = useRef<HTMLDivElement>(null)
+  const hold = useRef(0)
+  const hovering = useRef(false)
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null)
+  const swallow = useRef(false)
+  const tipAt = useRef({ y: 0, w: 0 })
+  const [dragging, setDragging] = useState(false)
+  const [tip, setTip] = useState<{ i: number; x: number; y: number } | null>(null)
+  const tipOpen = useRef(false)
+  tipOpen.current = tip !== null
+  const pause = (ms = 5000) => { hold.current = performance.now() + ms }
+
+  useEffect(() => {
+    const el = row.current
+    if (!el) return
+    const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    const period = () => el.scrollWidth / LOOPS
+    el.scrollLeft = period()
+    let pos = el.scrollLeft, lastSet = pos, last = performance.now(), raf = 0
+    const tick = (now: number) => {
+      const dt = Math.min(now - last, 64)
+      last = now
+      const p = period(), cur = el.scrollLeft
+      if (Math.abs(cur - lastSet) > 1.5) pos = cur
+      let moved = false
+      if (!calm && !hovering.current && !drag.current && !tipOpen.current && now > hold.current) { pos += dt * 0.045; moved = true }
+      if (pos >= p * 3) { pos -= p * 2; moved = true } else if (pos < p) { pos += p * 2; moved = true }
+      if (moved) { el.scrollLeft = pos; lastSet = el.scrollLeft } else { pos = cur; lastSet = cur }
+      raf = requestAnimationFrame(tick)
+    }
+    raf = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(raf)
+  }, [])
+
+  useEffect(() => {
+    const onScroll = () => { if (Math.abs(window.scrollY - tipAt.current.y) > 24) setTip(null) }
+    const onResize = () => { if (window.innerWidth !== tipAt.current.w) setTip(null) }
+    const outside = (e: PointerEvent) => { if (!(e.target as Element).closest?.('.gcard')) setTip(null) }
+    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('resize', onResize)
+    document.addEventListener('pointerdown', outside)
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onResize); document.removeEventListener('pointerdown', outside) }
+  }, [])
+
+  const show = (i: number, el: HTMLElement) => {
+    const r = el.getBoundingClientRect()
+    tipAt.current = { y: window.scrollY, w: window.innerWidth }
+    setTip({ i, x: r.left + r.width / 2, y: r.bottom + r.height * 0.04 + 10 })
+  }
+  const step = (dir: 1 | -1) => {
+    const el = row.current, card = el?.querySelector<HTMLElement>('.gcard')
+    if (!el || !card) return
+    pause(7000); setTip(null)
+    el.scrollBy({ left: dir * (card.offsetWidth + 32), behavior: 'smooth' })
+  }
+  const items = Array.from({ length: LOOPS }, (_, k) => cards.map((c, j) => ({ c, k, j }))).flat()
+
+  return (
+    <div className="relative">
+      <div
+        ref={row}
+        dir="ltr"
+        className={`gallery-row flex gap-8 overflow-x-auto px-8 py-8 ${dragging ? 'cursor-grabbing' : 'cursor-grab'}`}
+        onPointerEnter={(e) => { if (e.pointerType === 'mouse') hovering.current = true }}
+        onPointerLeave={(e) => { if (e.pointerType === 'mouse') { hovering.current = false; setTip(null) } }}
+        onTouchStart={() => pause(7000)}
+        onPointerDown={(e) => { if (e.pointerType === 'mouse' && e.button === 0) drag.current = { x: e.clientX, left: e.currentTarget.scrollLeft, moved: false } }}
+        onPointerMove={(e) => {
+          const d = drag.current
+          if (!d) return
+          const dx = e.clientX - d.x
+          if (!d.moved && Math.abs(dx) > 4) { d.moved = true; e.currentTarget.setPointerCapture(e.pointerId); setDragging(true); setTip(null) }
+          if (d.moved) e.currentTarget.scrollLeft = d.left - dx
+        }}
+        onPointerUp={() => {
+          if (drag.current?.moved) { swallow.current = true; setTimeout(() => { swallow.current = false }, 0) }
+          drag.current = null; setDragging(false); pause(4000)
+        }}
+        onPointerCancel={() => { drag.current = null; setDragging(false) }}
+      >
+        {items.map(({ c, k, j }) => {
+          const first = k === 0
+          return (
+            <div key={`${k}-${j}`} className="gcard relative w-72 shrink-0 md:w-80" aria-hidden={first ? undefined : true}>
+              <button
+                type="button"
+                dir="rtl"
+                tabIndex={first ? 0 : -1}
+                className="block w-full select-none text-right"
+                onPointerEnter={(e) => { if (e.pointerType === 'mouse' && !drag.current) show(j, e.currentTarget) }}
+                onPointerLeave={(e) => { if (e.pointerType === 'mouse') setTip(null) }}
+                onFocus={(e) => { if (first && e.currentTarget.matches(':focus-visible')) { pause(8000); show(j, e.currentTarget) } }}
+                onBlur={() => setTip(null)}
+                onClick={(e) => { if (swallow.current) return; if (!window.matchMedia('(hover: hover)').matches) { if (tip?.i === j) setTip(null); else show(j, e.currentTarget) } }}
+              >
+                <div className="v2-gthumb aspect-video overflow-hidden rounded-3xl" dir="ltr">{c.visual}</div>
+                <div className="mt-3 px-1 font-semibold">{c.title}</div>
+                {first && <span className="sr-only">{c.desc}</span>}
+              </button>
+            </div>
+          )
+        })}
+      </div>
+      <button type="button" aria-label="הקודם" onClick={() => step(-1)} className="gal-arrow left-3 hidden md:grid">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 6l-6 6 6 6" /></svg>
+      </button>
+      <button type="button" aria-label="הבא" onClick={() => step(1)} className="gal-arrow right-3 hidden md:grid">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M9 6l6 6-6 6" /></svg>
+      </button>
+      {tip && (
+        <div role="tooltip" dir="rtl" className="gtip" style={{ left: Math.min(Math.max(tip.x, 172), window.innerWidth - 172), top: tip.y }}>
+          <strong>{cards[tip.i].title}</strong>
+          {cards[tip.i].desc}
+        </div>
+      )}
+    </div>
+  )
+}
