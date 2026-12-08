@@ -40,15 +40,15 @@ export function Battle() {
     <div>
       <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#008069]"><i className="v2-live" />מתעדכן אוטומטית</div>
-          <div className="mt-1 text-lg font-bold leading-tight">המוצר שלכם <span className="v2-muted font-normal">מול</span> Dropbox Plus</div>
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#25d366]"><i className="v2-live" />מתעדכן אוטומטית</div>
+          <div className="mt-1 text-lg font-bold leading-tight text-white">המוצר שלכם <span className="font-normal text-white/60">מול</span> Dropbox Plus</div>
         </div>
         <div className="text-left">
-          <div key={rows.length} className="v2-pop pv-big text-3xl text-[#008069]">{rows.length}</div>
-          <div className="text-xs v2-muted">יתרונות</div>
+          <div key={rows.length} className="v2-pop pv-big text-3xl text-[#25d366]">{rows.length}</div>
+          <div className="text-xs text-white/60">יתרונות</div>
         </div>
       </div>
-      <div className="mt-4 overflow-hidden rounded-2xl border border-black/5 bg-white">
+      <div className="mt-4 overflow-hidden rounded-2xl border border-black/5 bg-white text-[#111b21]">
         <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-2 border-b border-black/5 px-3 py-2 text-xs font-semibold v2-muted">
           <span>פרמטר</span><span>המוצר שלכם</span><span>Dropbox Plus</span>
         </div>
@@ -69,7 +69,7 @@ export function Battle() {
           })}
         </ul>
       </div>
-      {late && <div className="v2-pop mt-3 rounded-2xl bg-[#d9fdd3] px-3 py-2.5 text-sm">🔔 שורה חדשה נוספה לכרטיס, וצוות המכירות קיבל עדכון.</div>}
+      {late && <div className="v2-pop mt-3 rounded-2xl bg-[#d9fdd3] px-3 py-2.5 text-sm text-[#111b21]">🔔 שורה חדשה נוספה לכרטיס, וצוות המכירות קיבל עדכון.</div>}
     </div>
   )
 }

@@ -8,7 +8,6 @@ import { faqs, projects, services, wa, OPENING, Thumb, Process, serviceIcons } f
 import { Battle, ChatForm, Marquee } from './v2-extra'
 
 const WA = '#25d366'
-const WA_LIGHT = '#d9fdd3'
 
 /* ---------- Interactive demo: every name and number here is invented ---------- */
 type Node = { b: string; o?: [string, string][]; e?: string[] }
@@ -180,7 +179,7 @@ function Demo({ flowId, setFlowId }: { flowId: string | null; setFlowId: (id: st
               <span className="text-2xl leading-none text-[#007aff]" aria-hidden="true">‹</span>
               <div className={`flex h-9 w-9 flex-none items-center justify-center rounded-full text-sm font-semibold text-white ${admin ? 'bg-[#111b21]' : 'bg-[#25d366]'}`}>{admin ? '⚙' : flow ? flow.name[0] : 'S'}</div>
               <div className="min-w-0 flex-1 leading-tight"><div className="truncate text-[0.95rem] font-semibold">{flow ? flow.name : 'SochenAI · דמו'}</div><div className="text-xs text-[#667781]">{typing ? 'מקליד…' : admin ? 'מצב מנהל · רק המספר שלכם' : 'סוכן AI · מחובר'}</div></div>
-              <button type="button" onClick={() => setAdmin((v) => !v)} aria-pressed={admin} className="flex-none rounded-full border border-black/10 bg-white px-2.5 py-1 text-[0.7rem] font-medium text-[#111b21] hover:bg-[#f0f2f5]">{admin ? '← לקוח' : '⚙ מנהל'}</button>
+              <button type="button" onClick={() => setAdmin((v) => !v)} aria-pressed={admin} className={`v2-admin flex-none ${admin ? 'on' : ''}`}>{admin ? '👤 לצד הלקוח' : '⚙ צד המנהל'}</button>
             </div>
             <div ref={box} className="v2-chat v2-scroll h-[19rem] space-y-1.5 overflow-y-auto px-3 py-3" aria-live="polite">
               {msgs.map((m, i) => m.from === 'e' ? (
@@ -348,20 +347,20 @@ function V2() {
       <main>
         {/* Hero: same copy as the main page, the demo instead of the illustration */}
         <section id="top" className="v2-hero px-4 pb-20 pt-28 text-white md:pt-32">
-          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+          <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,24rem)] lg:gap-16">
             <div className="text-center lg:text-right">
-              <h1 className="text-balance text-4xl font-extrabold leading-tight md:text-5xl" style={{ color: WA_LIGHT }}>
+              <h1 className="v2-grad text-balance text-4xl font-extrabold leading-tight md:text-6xl">
                 העבודה החוזרת בעסק שלכם? שתעשה את עצמה
               </h1>
-              <p className="mt-6 text-xl leading-relaxed md:text-2xl">
+              <p className="mt-6 text-xl leading-relaxed text-white/80 md:text-2xl">
                 אנחנו בונים סוכני AI ואוטומציות שעונים ללקוחות, קובעים תורים, מוציאים קבלות ועוקבים אחרי הוצאות<br />
-                ואתם תעשו את מה שאתם טובים בו <strong className="font-extrabold" style={{ color: WA_LIGHT }}>באמת</strong>
+                ואתם תעשו את מה שאתם טובים בו <strong className="font-extrabold text-[#25d366]">באמת</strong>
               </p>
               <div className="mt-10 flex flex-wrap justify-center gap-3 lg:justify-start">
-                <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${pill} bg-[#111b21] hover:bg-white hover:text-[#111b21]`}>לשיחת היכרות ללא עלות ←</a>
+                <a href={wa(OPENING)} target="_blank" rel="noreferrer" className={`${pill} v2-cta`}>לשיחת היכרות ללא עלות ←</a>
               </div>
             </div>
-            <div id="demo" className="v2-democard rounded-[2rem] p-4 text-[#111b21] md:p-5">
+            <div id="demo" className="v2-democard mx-auto w-full max-w-[24rem] rounded-[2rem] p-3 md:p-4">
               <div className="v2-seg mb-4" role="tablist" aria-label="בחירת דמו">
                 <button type="button" role="tab" aria-selected={tab === 'wa'} aria-pressed={tab === 'wa'} onClick={() => setTab('wa')}>סוכן וואטסאפ</button>
                 <button type="button" role="tab" aria-selected={tab === 'battle'} aria-pressed={tab === 'battle'} onClick={() => setTab('battle')}>השוואה מול מתחרים</button>
@@ -423,7 +422,7 @@ function V2() {
         </section>
 
         {/* Contact: a WhatsApp chat instead of a form */}
-        <section id="contact" className="v2-contact px-4 py-20 text-white">
+        <section id="contact" className="v2-hero px-4 py-20 text-white">
           <div className="mx-auto max-w-xl text-center">
             <h2 className="text-3xl font-bold md:text-4xl">רוצים לבדוק מה AI יכול לחסוך אצלכם?</h2>
             <div className="mt-8"><ChatForm /></div>
