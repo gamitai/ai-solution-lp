@@ -108,7 +108,7 @@ const ADMIN: Record<string, Record<string, Node>> = {
   },
 }
 
-type Msg = { from: 'b' | 'c'; t: string }
+type Msg = { from: 'b' | 'c' | 'e'; t: string }
 
 const clock = () => { const d = new Date(); return `${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}` }
 
@@ -121,7 +121,6 @@ function Demo({ flowId, setFlowId }: { flowId: string | null; setFlowId: (id: st
   const nodes = flow ? (admin ? ADMIN[flow.id] : flow.nodes) : null
   const viaPick = useRef(false)
   const [msgs, setMsgs] = useState<(Msg & { at: string })[]>([])
-  const [events, setEvents] = useState<string[]>([])
   const [opts, setOpts] = useState<[string, string][]>([])
   const [typing, setTyping] = useState(false)
   const [done, setDone] = useState(false)
@@ -144,7 +143,7 @@ function Demo({ flowId, setFlowId }: { flowId: string | null; setFlowId: (id: st
     later(() => {
       setTyping(false)
       setMsgs((m) => [...m, { from: 'b', t: node.b.replace('{x}', label ?? ''), at: clock() }])
-      ;(node.e ?? []).forEach((e, i) => later(() => setEvents((v) => [...v, e]), 350 * (i + 1), t))
+      ;(node.e ?? []).forEach((e, i) => later(() => setMsgs((v) => [...v, { from: 'e', t: e, at: '' }]), 450 * (i + 1), t))
       setOpts(node.o ?? [])
       setDone(!node.o?.length)
     }, label ? 1000 : 600, t)
@@ -155,7 +154,7 @@ function Demo({ flowId, setFlowId }: { flowId: string | null; setFlowId: (id: st
     const t = token.current
     timers.current.forEach(clearTimeout)
     timers.current = []
-    setEvents([]); setOpts([]); setDone(false)
+    setOpts([]); setDone(false)
     const pick = { from: 'b' as const, t: admin ? PICK_ADMIN : PICK, at: clock() }
     if (!flow) {
       setMsgs([]); setTyping(true)
@@ -173,7 +172,7 @@ function Demo({ flowId, setFlowId }: { flowId: string | null; setFlowId: (id: st
 
   return (
     <div>
-      <div className="flex flex-col items-center gap-5 xl:flex-row xl:items-start">
+      <div className="flex justify-center">
         <div className="v2-phone w-full max-w-[19.5rem] flex-none">
           <div className="v2-screen">
             <div className="v2-island" aria-hidden="true" />
@@ -181,9 +180,12 @@ function Demo({ flowId, setFlowId }: { flowId: string | null; setFlowId: (id: st
               <span className="text-2xl leading-none text-[#007aff]" aria-hidden="true">‹</span>
               <div className={`flex h-9 w-9 flex-none items-center justify-center rounded-full text-sm font-semibold text-white ${admin ? 'bg-[#111b21]' : 'bg-[#25d366]'}`}>{admin ? '⚙' : flow ? flow.name[0] : 'S'}</div>
               <div className="min-w-0 flex-1 leading-tight"><div className="truncate text-[0.95rem] font-semibold">{flow ? flow.name : 'SochenAI · דמו'}</div><div className="text-xs text-[#667781]">{typing ? 'מקליד…' : admin ? 'מצב מנהל · רק המספר שלכם' : 'סוכן AI · מחובר'}</div></div>
+              <button type="button" onClick={() => setAdmin((v) => !v)} aria-pressed={admin} className="flex-none rounded-full border border-black/10 bg-white px-2.5 py-1 text-[0.7rem] font-medium text-[#111b21] hover:bg-[#f0f2f5]">{admin ? '← לקוח' : '⚙ מנהל'}</button>
             </div>
-            <div ref={box} className="v2-chat v2-scroll h-[20rem] space-y-1.5 overflow-y-auto px-3 py-3" aria-live="polite">
-              {msgs.map((m, i) => (
+            <div ref={box} className="v2-chat v2-scroll h-[19rem] space-y-1.5 overflow-y-auto px-3 py-3" aria-live="polite">
+              {msgs.map((m, i) => m.from === 'e' ? (
+                <div key={i} className="flex justify-center"><span className="v2-pop rounded-lg bg-white/85 px-2.5 py-1 text-[0.72rem] text-[#54656f] shadow-sm">{m.t}</span></div>
+              ) : (
                 <div key={i} className={`flex ${m.from === 'b' ? 'justify-start' : 'justify-end'}`}>
                   <div className={`v2-pop v2-bub ${m.from === 'b' ? 'in' : 'out'}`}>
                     <span className="whitespace-pre-line">{m.t}</span>
@@ -208,23 +210,7 @@ function Demo({ flowId, setFlowId }: { flowId: string | null; setFlowId: (id: st
             <div className="v2-input" aria-hidden="true"><span className="text-xl text-[#007aff]">+</span><span className="flex-1 rounded-full border border-black/10 bg-white px-3 py-1.5 text-xs text-[#8696a0]">בחרו תשובה למעלה</span></div>
           </div>
         </div>
-        <div className="w-full max-w-[19.5rem] xl:max-w-[15rem]">
-          <div className="v2-seg" role="group" aria-label="צד בשיחה">
-            <button type="button" aria-pressed={!admin} onClick={() => setAdmin(false)}>לקוח</button>
-            <button type="button" aria-pressed={admin} onClick={() => setAdmin(true)}>מנהל</button>
-          </div>
-          <p className="mt-2 text-xs v2-muted">{admin ? 'בעל העסק כותב לאותו בוט ומקבל נתונים, דוחות ולידים.' : 'כך הלקוחות שלכם מדברים עם הבוט.'}</p>
-          <div className="v2-card mt-4 p-4">
-            <div className="text-sm font-semibold">מאחורי הקלעים</div>
-            <p className="mt-1 text-xs v2-muted">מה הבוט מעדכן אצלכם במערכות, בזמן השיחה</p>
-            <ul className="mt-3 space-y-2 text-sm">
-              {events.length === 0 && <li className="rounded-xl border border-dashed border-black/15 px-3 py-2 text-xs v2-muted">לחצו על תשובה בשיחה</li>}
-              {events.map((e, i) => <li key={i} className="v2-pop rounded-xl bg-white/70 px-3 py-2">{e}</li>)}
-            </ul>
-          </div>
-        </div>
       </div>
-      <p className="mt-3 text-xs v2-muted">דמו להמחשה. השמות, המספרים והשעות בדויים.</p>
     </div>
   )
 }

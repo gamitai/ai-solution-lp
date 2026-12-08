@@ -2,70 +2,66 @@ import { useEffect, useRef, useState } from 'react'
 import { buildMessage, wa } from './App'
 
 /* ---------- Battlecard demo ----------
-   Dropbox Plus column: taken from dropbox.com/plans on 8 Dec 2026 (US prices).
-   "Your product" column: an invented example product. */
-type Row = { k: string; us: string; them: string; w: 'us' | 'them' | 'tie'; talk: string }
+   Dropbox Plus values: dropbox.com/plans, 8 Dec 2026 (US). "Your product" is an invented example.
+   Only the rows where your product leads are shown; one more row slides in after a moment. */
+type Val = { n: number; dec?: number; pre?: string; post?: string } | string
+type Row = { k: string; us: Val; them: Val; talk: string }
 const ROWS: Row[] = [
-  { k: 'מחיר ל-2TB', us: '$8.99 לחודש', them: '$9.99 לחודש', w: 'us', talk: 'אותו נפח אחסון, וזול יותר בכל חודש.' },
-  { k: 'עלות ל-GB', us: '≈0.45¢', them: '≈0.5¢', w: 'us', talk: 'בחישוב ל-GB אנחנו זולים בכ-10%.' },
-  { k: 'מכשירים מחוברים', us: 'עד 5', them: 'ללא הגבלה', w: 'them', talk: 'אם הלקוח עובד על יותר מ-5 מכשירים, כדאי להציע את התוכנית העסקית.' },
-  { k: 'שחזור קבצים שנמחקו', us: '90 יום', them: '30 יום', w: 'us', talk: 'קובץ שנמחק בטעות? אצלנו יש פי 3 זמן לשחזר אותו.' },
-  { k: 'עריכת PDF', us: '✓', them: '✓', w: 'tie', talk: 'שניהם מאפשרים לערוך PDF. לא להתעכב על זה.' },
-  { k: 'בקשות חתימה', us: 'ללא הגבלה', them: '3 בחודש', w: 'us', talk: 'מי ששולח חוזים לחתימה ייתקע אצלם אחרי 3 בקשות בחודש.' },
-  { k: 'ניהול סיסמאות', us: 'כלול', them: 'לא בתוכנית', w: 'us', talk: 'מנהל סיסמאות כלול, בלי עוד מנוי.' },
-  { k: 'ניהול צוות', us: 'כלול', them: 'רק מ-Standard', w: 'us', talk: 'אצלם ניהול צוות מתחיל ב-$15 למשתמש.' },
-  { k: 'הצפנה מקצה לקצה', us: 'כלולה', them: 'רק ב-Advanced', w: 'us', talk: 'אצלם הצפנה מקצה לקצה רק בתוכנית של $24 למשתמש.' },
+  { k: 'מחיר ל-2TB', us: { n: 8.99, dec: 2, pre: '$', post: ' לחודש' }, them: { n: 9.99, dec: 2, pre: '$', post: ' לחודש' }, talk: 'אותו נפח אחסון, וזול יותר בכל חודש.' },
+  { k: 'שחזור קבצים שנמחקו', us: { n: 90, post: ' יום' }, them: { n: 30, post: ' יום' }, talk: 'קובץ שנמחק בטעות? אצלנו יש פי 3 זמן לשחזר אותו.' },
+  { k: 'העברת קבצים גדולים', us: { n: 100, pre: 'עד ', post: 'GB' }, them: { n: 50, pre: 'עד ', post: 'GB' }, talk: 'אפשר לשלוח קבצים כפולים בגודלם.' },
+  { k: 'בקשות חתימה', us: 'ללא הגבלה', them: { n: 3, post: ' בחודש' }, talk: 'מי ששולח חוזים לחתימה ייתקע אצלם אחרי 3 בקשות בחודש.' },
+  { k: 'ניהול צוות', us: 'כלול', them: 'רק מ-$15 למשתמש', talk: 'אצלם ניהול צוות דורש תוכנית עסקית.' },
+  { k: 'הצפנה מקצה לקצה', us: 'כלולה', them: 'רק מ-$24 למשתמש', talk: 'אצלם הצפנה מקצה לקצה רק בתוכנית היקרה.' },
 ]
+const LATE: Row = { k: 'קישורים מוגנים בסיסמה', us: 'כלול', them: 'לא בתוכנית', talk: 'שיתוף קבצים רגישים עם סיסמה, בלי לשדרג.' }
+
+function Num({ v, t }: { v: Val; t: number }) {
+  if (typeof v === 'string') return <>{v}</>
+  const e = 1 - Math.pow(1 - Math.min(1, t), 3)
+  return <span className="tabular-nums">{v.pre}{(v.n * e).toFixed(v.dec ?? 0)}{v.post}</span>
+}
 
 export function Battle() {
-  const [filter, setFilter] = useState<'all' | 'us' | 'them'>('all')
-  const [open, setOpen] = useState<string | null>(ROWS[3].k)
-  const [scan, setScan] = useState(-1)
-  const timer = useRef<number>(0)
-  useEffect(() => () => clearInterval(timer.current), [])
-  const rescan = () => {
-    clearInterval(timer.current)
-    let i = 0
-    setScan(0)
-    timer.current = window.setInterval(() => { i++; if (i >= ROWS.length) { clearInterval(timer.current); setScan(ROWS.length) } else setScan(i) }, 220)
-  }
-  const wins = ROWS.filter((r) => r.w === 'us').length
-  const rows = ROWS.filter((r) => filter === 'all' || r.w === filter)
-  const scanning = scan >= 0 && scan < ROWS.length
+  const [t, setT] = useState(0)
+  const [late, setLate] = useState(false)
+  const [open, setOpen] = useState<string | null>(null)
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { setT(1); setLate(true); return }
+    let raf = 0
+    const t0 = performance.now()
+    const tick = (now: number) => { const v = (now - t0) / 1400; setT(Math.min(1, v)); if (v < 1) raf = requestAnimationFrame(tick) }
+    raf = requestAnimationFrame(tick)
+    const id = window.setTimeout(() => setLate(true), 2600)
+    return () => { cancelAnimationFrame(raf); clearTimeout(id) }
+  }, [])
+  const rows = late ? [...ROWS, LATE] : ROWS
   return (
     <div>
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-start justify-between gap-3">
         <div>
-          <div className="text-xs font-semibold uppercase tracking-wide text-[#008069]">Battlecard</div>
-          <div className="text-lg font-bold leading-tight">המוצר שלכם <span className="v2-muted font-normal">מול</span> Dropbox Plus</div>
+          <div className="flex items-center gap-1.5 text-xs font-semibold text-[#008069]"><i className="v2-live" />מתעדכן אוטומטית</div>
+          <div className="mt-1 text-lg font-bold leading-tight">המוצר שלכם <span className="v2-muted font-normal">מול</span> Dropbox Plus</div>
         </div>
         <div className="text-left">
-          <div className="pv-big text-3xl text-[#008069]">{wins}/{ROWS.length}</div>
-          <div className="text-xs v2-muted">פרמטרים שאתם מובילים בהם</div>
+          <div key={rows.length} className="v2-pop pv-big text-3xl text-[#008069]">{rows.length}</div>
+          <div className="text-xs v2-muted">יתרונות</div>
         </div>
       </div>
-      <div className="mt-3 flex flex-wrap items-center gap-2">
-        <div className="v2-seg !inline-flex w-auto text-sm" role="group" aria-label="סינון">
-          {([['all', 'הכול'], ['us', 'אתם מובילים'], ['them', 'הם מובילים']] as const).map(([v, t]) => (
-            <button key={v} type="button" aria-pressed={filter === v} onClick={() => setFilter(v)} className="!px-3">{t}</button>
-          ))}
-        </div>
-        <button type="button" onClick={rescan} disabled={scanning} className="v2-chip mr-auto !py-1.5 text-sm">{scanning ? 'בודק…' : '↻ לבדוק שוב עכשיו'}</button>
-      </div>
-      <div className="mt-3 overflow-hidden rounded-2xl border border-white/70 bg-white/55">
-        <div className="grid grid-cols-[1.25fr_1fr_1fr] gap-2 border-b border-black/5 px-3 py-2 text-xs font-semibold v2-muted">
+      <div className="mt-4 overflow-hidden rounded-2xl border border-black/5 bg-white">
+        <div className="grid grid-cols-[1.3fr_1fr_1fr] gap-2 border-b border-black/5 px-3 py-2 text-xs font-semibold v2-muted">
           <span>פרמטר</span><span>המוצר שלכם</span><span>Dropbox Plus</span>
         </div>
         <ul>
           {rows.map((r) => {
-            const i = ROWS.indexOf(r)
             const on = open === r.k
+            const fresh = r === LATE
             return (
-              <li key={r.k} className={`border-b border-black/5 last:border-0 transition-colors ${scanning && scan === i ? 'bg-[#d9fdd3]/70' : ''}`}>
-                <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : r.k)} className="grid w-full grid-cols-[1.25fr_1fr_1fr] items-center gap-2 px-3 py-2.5 text-right text-sm hover:bg-white/60">
-                  <span className="font-medium">{r.k}</span>
-                  <span className={r.w === 'us' ? 'font-semibold text-[#008069]' : ''}>{r.w === 'us' && '▲ '}{r.us}</span>
-                  <span className={r.w === 'them' ? 'font-semibold text-[#c2410c]' : 'v2-muted'}>{r.w === 'them' && '▲ '}{r.them}</span>
+              <li key={r.k} className={`border-b border-black/5 last:border-0 ${fresh ? 'v2-newrow' : ''}`}>
+                <button type="button" aria-expanded={on} onClick={() => setOpen(on ? null : r.k)} className="grid w-full grid-cols-[1.3fr_1fr_1fr] items-center gap-2 px-3 py-2.5 text-right text-sm hover:bg-black/[.02]">
+                  <span className="font-medium">{r.k}{fresh && <span className="mr-1.5 rounded-full bg-[#25d366] px-1.5 py-0.5 text-[0.65rem] font-semibold text-white">חדש</span>}</span>
+                  <span className="font-semibold text-[#008069]">▲ <Num v={r.us} t={t} /></span>
+                  <span className="v2-muted"><Num v={r.them} t={t} /></span>
                 </button>
                 {on && <div className="v2-pop mx-3 mb-2.5 rounded-xl bg-[#111b21] px-3 py-2 text-xs text-white/90"><b className="text-[#25d366]">מה להגיד ללקוח:</b> {r.talk}</div>}
               </li>
@@ -73,11 +69,7 @@ export function Battle() {
           })}
         </ul>
       </div>
-      <div className="mt-3 flex items-start gap-2 rounded-2xl bg-white/60 px-3 py-2.5 text-xs">
-        <span aria-hidden="true">🔔</span>
-        <span>{scan === ROWS.length ? 'נבדק עכשיו ✓ כל השורות מעודכנות.' : 'הסוכן בודק את אתרי המתחרים כל יום. כשמחיר או פיצ׳ר משתנה, מגיעה התראה לצוות המכירות ב-Slack או בוואטסאפ, והכרטיס מתעדכן לבד.'}</span>
-      </div>
-      <p className="mt-3 text-xs v2-muted">דמו להמחשה. העמודה של Dropbox לקוחה מ-dropbox.com/plans ב-8.12.2026 (מחירים בדולרים). "המוצר שלכם" הוא מוצר בדוי.</p>
+      {late && <div className="v2-pop mt-3 rounded-2xl bg-[#d9fdd3] px-3 py-2.5 text-sm">🔔 שורה חדשה נוספה לכרטיס, וצוות המכירות קיבל עדכון.</div>}
     </div>
   )
 }
